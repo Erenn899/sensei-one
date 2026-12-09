@@ -1,3 +1,4 @@
+
 import {
   createSession,
   sessionCookie
@@ -80,7 +81,9 @@ export async function onRequestGet({ request, env }) {
 
     const session = await createSession(
       user,
-      env.SESSION_SECRET
+      env.SESSION_SECRET,
+      token.access_token,
+      token.expires_in
     );
 
     headers.append("Set-Cookie", sessionCookie(session));
