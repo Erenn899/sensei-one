@@ -49,6 +49,7 @@ export async function onRequestGet({ request, env }) {
     );
 
     if (!response.ok) {
+      console.error("DISCORD USER API STATUS:", response.status);
       return json({
         error: response.status === 401
           ? "RELOGIN_REQUIRED"
