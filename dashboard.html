@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensei One | Dashboard</title>
+<link rel="icon" href="/logo.webp.png">
+
+<style>
+:root {
+  --bg: #08060f;
+  --panel: #15101f;
+  --purple: #a855f7;
+  --muted: #aaa1bf;
+  --border: rgba(168,85,247,.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 250px;
+  padding: 25px 18px;
+  background: #100b19;
+  border-right: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 45px;
+}
+
+.brand img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+}
+
+.menu-title {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin: 30px 12px 12px;
+}
+
+.menu-item {
+  display: block;
+  padding: 14px;
+  margin: 5px 0;
+  border-radius: 10px;
+  color: #c4bbd6;
+  font-size: 14px;
+}
+
+.menu-item.active {
+  background: #a855f725;
+  border: 1px solid var(--border);
+  color: #d8b4fe;
+}
+
+.menu-item:hover {
+  background: #a855f715;
+}
+
+.disabled {
+  opacity: .45;
+}
+
+.main {
+  margin-left: 250px;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px 35px;
+  border-bottom: 1px solid var(--border);
+  background: #100b19;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.logout {
+  background: #ef444415;
+  color: #fca5a5;
+  border: 1px solid #ef444440;
+  padding: 10px 15px;
+  border-radius: 9px;
+}
+
+.content {
+  max-width: 1400px;
+  padding: 35px;
+  margin: auto;
+}
+
+.welcome {
+  padding: 35px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at right,
+    #48147780, transparent 70%),
+    #15101f;
+}
+
+.welcome h1 {
+  margin: 0 0 15px;
+  font-size: clamp(26px,4vw,40px);
+}
+
+.welcome p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.status {
+  display: inline-block;
+  color: #86efac;
+  background: #22c55e15;
+  border: 1px solid #22c55e40;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.section-title {
+  margin: 35px 0 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+}
+
+.card {
+  padding: 25px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  transition: .25s;
+}
+
+.card:hover {
+  border-color: var(--purple);
+  transform: translateY(-4px);
+}
+
+.card-icon {
+  font-size: 30px;
+}
+
+.card h3 {
+  margin: 18px 0 10px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.soon {
+  display: inline-block;
+  color: #d8b4fe;
+  background: #a855f715;
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.server-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 35px;
+  text-align: center;
+}
+
+.server-panel p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.btn {
+  display: inline-block;
+  padding: 13px 22px;
+  background: linear-gradient(110deg,#6325d0,#a855f7);
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.footer {
+  color: var(--muted);
+  text-align: center;
+  padding: 35px;
+  font-size: 12px;
+}
+
+#loading {
+  padding: 80px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media(max-width:1000px) {
+  .cards {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    margin-bottom: 15px;
+  }
+
+  .sidebar .menu-title,
+  .sidebar .disabled {
+    display: none;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .content,
+  .topbar {
+    padding: 20px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+  Sensei One — Oturum kontrol ediliyor...
+</div>
+
+<div id="dashboard" hidden>
+
+<aside class="sidebar">
+
+  <a class="brand" href="/">
+    <img src="/logo.webp.png" alt="Sensei One">
+    Sensei One
+  </a>
+
+  <div class="menu-title">GENEL</div>
+
+  <a class="menu-item active" href="/dashboard">
+    ◈ Genel Bakış
+  </a>
+
+  <a class="menu-item" href="#servers">
+    ▣ Sunucularım
+  </a>
+
+  <div class="menu-title">BOT MODÜLLERİ</div>
+
+  <span class="menu-item disabled">♫ Müzik</span>
+  <span class="menu-item disabled">🛡 Moderasyon</span>
+  <span class="menu-item disabled">🎫 Destek Sistemi</span>
+  <span class="menu-item disabled">▥ Seviye Sistemi</span>
+  <span class="menu-item disabled">🎮 Eğlence</span>
+  <span class="menu-item disabled">⚙ Sunucu Ayarları</span>
+
+  <div class="menu-title">BAĞLANTILAR</div>
+
+  <a class="menu-item" href="/">⌂ Ana Sayfa</a>
+  <a class="menu-item" href="/commands.html">⌘ Komutlar</a>
+
+</aside>
+
+<main class="main">
+
+  <header class="topbar">
+
+    <strong>Sensei One / Dashboard</strong>
+
+    <div class="profile">
+
+      <img id="avatar" src="/logo.webp.png" alt="Profil">
+
+      <strong id="username"></strong>
+
+      <button class="logout" id="logout">
+        Çıkış Yap
+      </button>
+
+    </div>
+
+  </header>
+
+  <div class="content">
+
+    <section class="welcome">
+
+      <h1>Hoş geldin, <span id="welcome-name"></span>!</h1>
+
+      <p>
+        Sensei One yönetim paneline hoş geldin.
+        Sunucularını ve bot özelliklerini tek bir
+        merkezden yönetmeye hazırlan.
+      </p>
+
+      <span class="status">● Discord hesabı bağlı</span>
+
+    </section>
+
+    <h2 class="section-title" id="servers">
+      Sunucularım
+    </h2>
+
+    <section class="server-panel">
+
+      <div style="font-size:42px">▣</div>
+
+      <h3>Sunucu Yönetimi</h3>
+
+      <p>
+        Sunucu listeleme ve yönetim sistemi
+        geliştirme aşamasındadır.
+      </p>
+
+      <a class="btn"
+         href="https://discord.com/oauth2/authorize?client_id=1579750119979618337"
+         target="_blank"
+         rel="noopener noreferrer">
+        + Sensei One'ı Sunucuna Ekle
+      </a>
+
+    </section>
+
+    <h2 class="section-title">Bot Modülleri</h2>
+
+    <div class="cards">
+
+      <article class="card">
+        <div class="card-icon">♫</div>
+        <h3>Müzik Sistemi</h3>
+        <p>Müzik ve oynatma ayarlarını yönet.</p>
+        <span class="soon">Yakında</span>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">🛡</div>
+        <h3>Moderasyon</h3>
+        <p>Yetkileri ve moderasyon ayarlarını düzenle.</p>
+        <span class="soon">Yakında</span>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">🎫</div>
+        <h3>Destek Sistemi</h3>
+        <p>Ticket kategorilerini ve destek ayarlarını yönet.</p>
+        <span class="soon">Yakında</span>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">▥</div>
+        <h3>Seviye Sistemi</h3>
+        <p>XP, seviyeler ve ödülleri yapılandır.</p>
+        <span class="soon">Yakında</span>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">🎮</div>
+        <h3>Eğlence</h3>
+        <p>Oyunları ve eğlence özelliklerini yönet.</p>
+        <span class="soon">Yakında</span>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">⚙</div>
+        <h3>Sunucu Ayarları</h3>
+        <p>Sensei One'ı topluluğuna göre özelleştir.</p>
+        <span class="soon">Yakında</span>
+      </article>
+
+    </div>
+
+    <footer class="footer">
+      © 2026 Sensei One — All Rights Reserved.
+    </footer>
+
+  </div>
+
+</main>
+
+</div>
+
+<script>
+
+async function loadDashboard() {
+  try {
+    const response = await fetch("/api/auth/me", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      window.location.replace("/api/auth/login");
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Session request failed");
+    }
+
+    const data = await response.json();
+
+    if (!data.authenticated || !data.user) {
+      window.location.replace("/api/auth/login");
+      return;
+    }
+
+    const user = data.user;
+    const name = user.global_name || user.username;
+
+    document.getElementById("username").textContent = name;
+    document.getElementById("welcome-name").textContent = name;
+
+    if (user.avatar) {
+      document.getElementById("avatar").src =
+        `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;
+    }
+
+    document.getElementById("loading").hidden = true;
+    document.getElementById("dashboard").hidden = false;
+
+  } catch (error) {
+    document.getElementById("loading").textContent =
+      "Oturum kontrol edilemedi. Lütfen sayfayı yenile.";
+  }
+}
+
+document.getElementById("logout").addEventListener("click", () => {
+  window.location.href = "/api/auth/logout";
+});
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
