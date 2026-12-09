@@ -76,7 +76,7 @@ export async function onRequestGet({ request, env }) {
           );
 
           if (!botResponse.ok) {
-            throw new Error("BOT_API_ERROR");
+            throw new Error(`BOT_API_ERROR_${botResponse.status}`);
           }
 
           const botGuilds = await botResponse.json();
