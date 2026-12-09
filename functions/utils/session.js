@@ -35,7 +35,7 @@ async function getKey(secret) {
   );
 }
 
-export async function createSession(user, secret) {
+export async function createSession(user, secret, accessToken, expiresIn) {
   const key = await getKey(secret);
   const iv = crypto.getRandomValues(new Uint8Array(12));
 
@@ -44,6 +44,8 @@ export async function createSession(user, secret) {
     username: user.username,
     global_name: user.global_name || null,
     avatar: user.avatar || null,
+    access_token: accessToken || null,
+token_exp: Math.floor(Date.now() / 1000) + (expiresIn || 0),
     exp: Math.floor(Date.now() / 1000) + 86400
   };
 
