@@ -370,23 +370,21 @@ button {
 
     <section class="server-panel">
 
-      <div style="font-size:42px">▣</div>
+  <h3>Sunucularını Yönet</h3>
 
-      <h3>Sunucu Yönetimi</h3>
+  <p>Yönetmek istediğin Discord sunucusunu seç.</p>
 
-      <p>
-        Sunucu listeleme ve yönetim sistemi
-        geliştirme aşamasındadır.
-      </p>
+  <div id="guildList" style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-top:25px;
+    text-align:left;
+  ">
+    <p>Sunucular yükleniyor...</p>
+  </div>
 
-      <a class="btn"
-         href="https://discord.com/oauth2/authorize?client_id=1579750119979618337"
-         target="_blank"
-         rel="noopener noreferrer">
-        + Sensei One'ı Sunucuna Ekle
-      </a>
-
-    </section>
+</section>
 
     <h2 class="section-title">Bot Modülleri</h2>
 
@@ -511,7 +509,75 @@ document.getElementById("logout").addEventListener("click", async (event) => {
   }
 });
 
+async function loadGuilds() {
+  const list = document.getElementById("guildList");
+
+  try {
+    const response = await fetch("/api/guilds", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Guild request failed");
+    }
+
+    const data = await response.json();
+
+    list.replaceChildren();
+
+    if (!data.guilds || data.guilds.length === 0) {
+      list.textContent = "Yönetebileceğin sunucu bulunamadı.";
+      return;
+    }
+
+    for (const guild of data.guilds) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.textAlign = "center";
+
+      const icon = document.createElement("img");
+
+      icon.src = guild.icon
+        ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=128`
+        : "/logo.webp.png";
+
+      icon.style.width = "80px";
+      icon.style.height = "80px";
+      icon.style.borderRadius = "22px";
+      icon.style.marginBottom = "15px";
+      icon.alt = guild.name;
+
+      const name = document.createElement("h3");
+      name.textContent = guild.name;
+
+      const role = document.createElement("p");
+      role.textContent = guild.owner
+        ? "Sunucu Sahibi"
+        : "Yönetim Yetkisi";
+
+      const status = document.createElement("span");
+      status.className = "status";
+
+      status.textContent =
+        guild.botInstalled === true
+          ? "Bot aktif"
+          : guild.botInstalled === false
+          ? "Bot kurulu değil"
+          : "Bot durumu henüz bilinmiyor";
+
+      card.append(icon, name, role, status);
+      list.appendChild(card);
+    }
+
+  } catch (error) {
+    list.textContent =
+      "Sunucular yüklenemedi. Lütfen tekrar giriş yap.";
+  }
+}
+
 loadDashboard();
+loadGuilds();
 function updateActiveMenu() {
   const isServers = window.location.hash === "#servers";
 
