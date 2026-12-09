@@ -1,3 +1,8 @@
+import {
+  createSession,
+  sessionCookie
+} from "../../utils/session.js";
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
@@ -10,12 +15,16 @@ export async function onRequestGet({ request, env }) {
     .find(c => c.startsWith("__Host-oauth_state="))
     ?.split("=")[1];
 
-  const headers = {
+  const headers = new Headers({
     "Cache-Control": "no-store",
     "Content-Type": "text/plain; charset=utf-8",
-    "Set-Cookie":
-      "__Host-oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
-  };
+    "Referrer-Policy": "no-referrer"
+  });
+
+  headers.append(
+    "Set-Cookie",
+    "__Host-oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
+  );
 
   if (!code || !state || !savedState || state !== savedState) {
     return new Response("Giriş doğrulanamadı. Tekrar deneyin.", {
@@ -69,10 +78,18 @@ export async function onRequestGet({ request, env }) {
 
     const user = await userResponse.json();
 
-    return new Response(
-      `Sensei One - Discord girişi başarılı!\nHoş geldin, ${user.username}!`,
-      { status: 200, headers }
+    const session = await createSession(
+      user,
+      env.SESSION_SECRET
     );
+
+    headers.append("Set-Cookie", sessionCookie(session));
+    headers.set("Location", "/dashboard.html");
+
+    return new Response(null, {
+      status: 303,
+      headers
+    });
 
   } catch {
     return new Response("Bir sunucu hatası oluştu.", {
