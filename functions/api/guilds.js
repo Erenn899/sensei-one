@@ -106,9 +106,14 @@ export async function onRequestGet({ request, env }) {
 
         botGuildIds = ids;
 
-      } catch {
-        botGuildIds = null;
-      }
+      } catch (error) {
+  console.error("Bot guild check failed:",
+    /^BOT_API_ERROR_\d{3}$/.test(error.message)
+      ? error.message
+      : "UNKNOWN_ERROR"
+  );
+  botGuildIds = null;
+}
     }
 
     const manageableGuilds = guilds
