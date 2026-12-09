@@ -356,6 +356,15 @@ button {
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+
+#settingsForm { margin: 20px 0; }
+#language { background: #100b19; color: white; border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin: 0 12px; }
+.module-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.module-row input { appearance:none; width:44px; height:24px; border-radius:20px; background:#494254; position:relative; cursor:pointer; flex-shrink:0; }
+.module-row input:checked { background:#9333ea; }
+.module-row input::after { content:''; position:absolute; width:18px; height:18px; top:3px; left:3px; background:white; border-radius:50%; transition:transform .2s; }
+.module-row input:checked::after { transform:translateX(20px); }
+#saveSettings { margin-top:20px; }
 </style>
 </head>
 
@@ -474,10 +483,28 @@ button {
 
         <h3 id="selectedName"></h3>
 
-        <p>
-          Sunucu seçildi. Modül ayarları henüz
-          kullanıma açık değil.
-        </p>
+        <p>Sunucuya özel modül tercihlerini düzenle.</p>
+
+        <p id="settingsMessage" role="status" aria-live="polite"></p>
+
+        <form id="settingsForm" hidden>
+
+          <label for="language">Sunucu dili</label>
+
+          <select id="language">
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+          </select>
+
+          <div id="moduleControls"></div>
+
+          <button class="btn guild-action" type="submit" id="saveSettings">
+            Değişiklikleri Kaydet
+          </button>
+
+        </form>
+
+        <p>Not: Bu tercihler veritabanına kaydedilir. Bot entegrasyonu henüz tamamlanmadı.</p>
 
         <button class="logout" id="closeSelection" type="button">
           Seçimi kapat
@@ -703,22 +730,7 @@ async function loadGuilds() {
         action.type = "button";
         action.textContent = "Sunucuyu Yönet";
 
-        action.addEventListener("click", () => {
-
-          document.getElementById("selectedName").textContent =
-            guild.name;
-
-          const panel =
-            document.getElementById("selectedServer");
-
-          panel.hidden = false;
-
-          panel.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest"
-          });
-
-        });
+        action.addEventListener("click", () => openSettings(guild));
 
       } else if (guild.botInstalled === false) {
 
@@ -767,14 +779,187 @@ async function loadGuilds() {
   }
 }
 
+const modules = {
+  music_enabled: "♫ Müzik Sistemi",
+  moderation_enabled: "🛡 Moderasyon",
+  ticket_enabled: "🎫 Destek Sistemi",
+  level_enabled: "▥ Seviye ve XP Sistemi",
+  fun_enabled: "🎮 Eğlence Sistemi",
+  welcome_enabled: "👋 Karşılama Sistemi"
+};
+
+const form = document.getElementById("settingsForm");
+const message = document.getElementById("settingsMessage");
+const save = document.getElementById("saveSettings");
+
+let selectedGuild = null;
+let revision = 0;
+
+for (const [key, title] of Object.entries(modules)) {
+
+  const label = document.createElement("label");
+  label.className = "module-row";
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.id = key;
+
+  label.append(document.createTextNode(title), input);
+
+  document.getElementById("moduleControls").append(label);
+
+}
+
+async function settingsRequest(id, options = {}) {
+
+  const response = await fetch("/api/settings?guild_id=" + encodeURIComponent(id), {
+    credentials: "same-origin",
+    cache: "no-store",
+    ...options
+  });
+
+  if (response.status === 401) {
+    location.replace("/api/auth/login");
+    throw new Error("Oturum sona erdi.");
+  }
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error("Ayar işlemi başarısız (HTTP " + response.status + ").");
+  }
+
+  return data;
+
+}
+
+async function openSettings(guild) {
+
+  const current = ++revision;
+
+  selectedGuild = guild.id;
+
+  document.getElementById("selectedName").textContent = guild.name;
+
+  const panel = document.getElementById("selectedServer");
+
+  panel.hidden = false;
+  form.hidden = true;
+  save.disabled = false;
+
+  message.textContent = "Ayarlar yükleniyor...";
+
+  panel.scrollIntoView({
+    behavior:"smooth",
+    block:"nearest"
+  });
+
+  try {
+
+    const data = await settingsRequest(guild.id);
+
+    if (current !== revision) return;
+
+    if (!data.settings) {
+      throw new Error("Ayarlar bulunamadı.");
+    }
+
+    document.getElementById("language").value =
+      data.settings.language === "tr" ? "tr" : "en";
+
+    for (const key of Object.keys(modules)) {
+      document.getElementById(key).checked =
+        Number(data.settings[key]) === 1;
+    }
+
+    form.hidden = false;
+
+    message.textContent = "Ayarlar yüklendi.";
+
+  } catch (error) {
+
+    if (current === revision) {
+      message.textContent = error.message;
+    }
+
+  }
+
+}
+
+form.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (!selectedGuild || save.disabled) return;
+
+  const current = revision;
+  const id = selectedGuild;
+
+  const body = {
+    guild_id:id,
+    language:document.getElementById("language").value
+  };
+
+  for (const key of Object.keys(modules)) {
+    body[key] = document.getElementById(key).checked ? 1 : 0;
+  }
+
+  save.disabled = true;
+
+  message.textContent = "Kaydediliyor...";
+
+  try {
+
+    await settingsRequest(id, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)
+    });
+
+    const data = await settingsRequest(id);
+
+    if (current !== revision) return;
+
+    if (!data.settings || Object.keys(body).some(key =>
+      String(data.settings[key]) !== String(body[key])
+    )) {
+      throw new Error("Kaydedilen ayarlar doğrulanamadı.");
+    }
+
+    message.textContent = "✓ Ayarlar başarıyla kaydedildi.";
+
+  } catch (error) {
+
+    if (current === revision) {
+      message.textContent = error.message;
+    }
+
+  } finally {
+
+    if (current === revision) {
+      save.disabled = false;
+    }
+
+  }
+
+});
+
 document.getElementById("closeSelection").addEventListener("click", () => {
+
+  revision++;
+
+  selectedGuild = null;
+
   document.getElementById("selectedServer").hidden = true;
+
 });
 
 loadDashboard().then(() => {
+
   if (!document.getElementById("dashboard").hidden) {
     loadGuilds();
   }
+
 });
 
 function updateActiveMenu() {
