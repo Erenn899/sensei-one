@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#090611">
 <meta name="description" content="Sensei One — Music, Moderation, Tickets, Leveling and Entertainment.">
 <title>Sensei One | Official Website</title>
-<link rel="icon" href="logo.webp.png">
+<link rel="icon" href="/logo.webp.png">
 
 <style>
 :root {
@@ -518,7 +518,7 @@ footer {
   <div class="nav-inner">
 
     <a class="brand" href="#home">
-      <img src="logo.webp.png" alt="Sensei One">
+      <img src="/logo.webp.png" alt="Sensei One">
       Sensei One
     </a>
 
@@ -531,6 +531,9 @@ footer {
     </div>
 
     <div class="nav-actions">
+      <a id="discord-login" class="btn btn-secondary" href="/api/auth/login" data-tr="Discord ile Giriş" data-en="Login with Discord">
+  Discord ile Giriş
+</a> 
       <button class="lang-btn" id="language" onclick="toggleLanguage()">EN</button>
 
       <button class="btn btn-primary btn-small" onclick="inviteBot()" data-tr="+ Discord'a Ekle" data-en="+ Add to Discord">
@@ -580,7 +583,7 @@ footer {
     </div>
 
     <div class="hero-art">
-      <img src="logo.webp.png" alt="Sensei One official logo">
+      <img src="/logo.webp.png" alt="Sensei One official logo">
     </div>
 
   </div>
@@ -683,7 +686,7 @@ footer {
 </section>
 
 <section class="banner-section">
-  <img src="banner.webp.png" alt="Sensei One official banner" loading="lazy">
+  <img src="/banner.webp.png" alt="Sensei One official banner" loading="lazy">
 </section>
 
 <section class="cta">
@@ -711,7 +714,7 @@ footer {
     <div>
 
       <a class="brand" href="#home">
-        <img src="logo.webp.png" alt="Sensei One">
+        <img src="/logo.webp.png" alt="Sensei One">
         Sensei One
       </a>
 
@@ -788,6 +791,53 @@ try {
 } catch (error) {
   setLanguage("tr");
 }
+     async function checkDiscordSession() {
+  try {
+    const response = await fetch("/api/auth/me", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    if (!data.authenticated || !data.user) return;
+
+    const user = data.user;
+    const login = document.getElementById("discord-login");
+
+    if (!login) return;
+
+    login.removeAttribute("data-tr");
+    login.removeAttribute("data-en");
+
+    login.textContent = "";
+    login.href = "/dashboard";
+
+    if (user.avatar) {
+      const avatar = document.createElement("img");
+
+      avatar.src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
+      avatar.width = 28;
+      avatar.height = 28;
+      avatar.style.borderRadius = "50%";
+      avatar.alt = "";
+
+      login.appendChild(avatar);
+    }
+
+    const name = document.createElement("span");
+    name.textContent = user.global_name || user.username;
+
+    login.appendChild(name);
+
+  } catch (error) {
+    console.error("Session check failed:", error);
+  }
+}
+
+checkDiscordSession();
 </script>
 
 </body>
