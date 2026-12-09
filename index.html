@@ -1,152 +1,793 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090611">
+<meta name="description" content="Sensei One — Music, Moderation, Tickets, Leveling and Entertainment.">
 <title>Sensei One | Official Website</title>
+<link rel="icon" href="logo.webp.png">
+
 <style>
-* { box-sizing: border-box; }
+:root {
+  --bg: #08060f;
+  --purple: #a855f7;
+  --cyan: #38d9ff;
+  --muted: #aaa1bf;
+  --border: rgba(168,85,247,.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  color: white;
-  background: radial-gradient(ellipse at top, #321063, #090611 65%);
-  min-height: 100vh;
-  text-align: center;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  overflow-x: hidden;
 }
-header {
-  padding: 75px 20px 35px;
-}
-h1 {
-  font-size: clamp(42px, 9vw, 85px);
-  letter-spacing: 5px;
-  margin: 15px 0;
-  color: #d6b4ff;
-  text-shadow: 0 0 30px #923cff;
-}
-.subtitle {
-  color: #c9b6e8;
-  line-height: 1.8;
-}
-.tag {
-  color: #b995ff;
-  letter-spacing: 4px;
-  font-size: 12px;
-}
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 15px;
-  max-width: 1000px;
-  margin: 30px auto;
-  padding: 20px;
-}
-.feature {
-  background: #171025;
-  border: 1px solid #6635a3;
-  border-radius: 16px;
-  padding: 25px 10px;
-  box-shadow: 0 0 15px #8a2be222;
-}
-.feature:hover {
-  border-color: #b77aff;
-  box-shadow: 0 0 25px #8a2be255;
-}
-.emoji {
-  font-size: 35px;
-}
-.feature h3 {
-  margin-bottom: 6px;
-}
-.feature p {
-  color: #b9a7d0;
-  font-size: 14px;
-}
-.links {
-  padding: 30px 15px;
-}
+
 a {
-  display: inline-block;
-  color: white;
-  background: #6225a8;
-  padding: 14px 20px;
-  margin: 8px;
-  border-radius: 10px;
+  color: inherit;
   text-decoration: none;
 }
-a:hover {
-  background: #9146df;
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
 }
-footer {
-  padding: 30px;
-  color: #9281ac;
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(8,6,15,.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1280px;
+  margin: auto;
+  padding: 14px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.brand img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #a855f7;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  color: #c4bbd6;
+  font-size: 14px;
+}
+
+.nav-links a:hover {
+  color: #c084fc;
+}
+
+.nav-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.lang-btn {
+  background: #171021;
+  border: 1px solid var(--border);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 9px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 15px 25px;
+  border-radius: 10px;
+  font-weight: bold;
+  border: 1px solid transparent;
+  transition: .25s;
+}
+
+.btn-primary {
+  background: linear-gradient(110deg,#6325d0,#a855f7);
+  color: white;
+  box-shadow: 0 0 25px #9333ea35;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 35px #9333ea70;
+}
+
+.btn-secondary {
+  background: #ffffff08;
+  border-color: #ffffff25;
+}
+
+.btn-secondary:hover {
+  border-color: var(--purple);
+  background: #a855f715;
+}
+
+.btn-small {
+  padding: 10px 16px;
   font-size: 13px;
+}
+
+.hero {
+  position: relative;
+  padding: 85px 25px 65px;
+  background:
+    radial-gradient(ellipse at 75% 30%,#41107870,transparent 55%),
+    radial-gradient(ellipse at 0% 80%,#171c5260,transparent 50%);
+}
+
+.hero-inner {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #a855f74a;
+  border-radius: 30px;
+  padding: 9px 15px;
+  background: #a855f710;
+  color: #d6b4ff;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.check {
+  background: #5865f2;
+  color: white;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(48px,7vw,90px);
+  line-height: 1;
+  letter-spacing: -3px;
+  margin: 25px 0;
+}
+
+.gradient-text {
+  background: linear-gradient(110deg,#fff,#c084fc,#8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero h2 {
+  font-size: clamp(20px,3vw,30px);
+  font-weight: 500;
+  margin: 0 0 20px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 570px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.hero-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-art::before {
+  content: "";
+  position: absolute;
+  width: 85%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #8b2cf5;
+  filter: blur(100px);
+  opacity: .25;
+}
+
+.hero-art img {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 30px #9333ea55);
+  animation: floating 6s ease-in-out infinite;
+}
+
+@keyframes floating {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.highlights {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 25px;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+}
+
+.highlight {
+  padding: 23px 15px;
+  background: #110c1b;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.highlight strong {
+  display: block;
+  font-size: 24px;
+  color: #d8b4fe;
+  margin-bottom: 7px;
+}
+
+.highlight span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.section {
+  max-width: 1200px;
+  margin: auto;
+  padding: 85px 25px;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  color: #c084fc;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+.section-heading h2 {
+  font-size: clamp(30px,5vw,44px);
+  margin: 14px 0;
+}
+
+.section-heading p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 20px;
+}
+
+.feature {
+  position: relative;
+  padding: 30px;
+  background: linear-gradient(145deg,#191024,#100c19);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  transition: .3s;
+  overflow: hidden;
+}
+
+.feature:hover {
+  transform: translateY(-7px);
+  border-color: #a855f7;
+  box-shadow: 0 10px 35px #9333ea25;
+}
+
+.feature-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #a855f71a;
+  border: 1px solid #a855f730;
+  color: #d8b4fe;
+  font-size: 26px;
+}
+
+.feature h3 {
+  font-size: 21px;
+  margin: 22px 0 12px;
+}
+
+.feature p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.banner-section {
+  max-width: 1200px;
+  padding: 0 25px;
+  margin: 0 auto 70px;
+}
+
+.banner-section img {
+  display: block;
+  width: 100%;
+  border-radius: 20px;
+  border: 1px solid #a855f750;
+  box-shadow: 0 0 40px #9333ea20;
+}
+
+.cta {
+  text-align: center;
+  padding: 65px 25px;
+  margin: 0 25px 70px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at top,#35105b,#110b1b);
+}
+
+.cta h2 {
+  font-size: clamp(28px,5vw,44px);
+  margin: 0 0 15px;
+}
+
+.cta p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  background: #07050c;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: auto;
+  padding: 45px 25px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.footer-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.footer-links a:hover {
+  color: #c084fc;
+}
+
+.copyright {
+  border-top: 1px solid #ffffff0c;
+  text-align: center;
+  color: #8d829e;
+  font-size: 13px;
+  padding: 22px;
+}
+
+@media(max-width:850px) {
+  .nav-links {
+    display: none;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 35px;
+  }
+
+  .hero p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .hero-art img {
+    max-width: 300px;
+  }
+
+  .features {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media(max-width:520px) {
+  .nav-inner {
+    padding: 12px 15px;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .brand img {
+    width: 35px;
+    height: 35px;
+  }
+
+  .nav-actions .btn-small {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 45px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+
+  .highlights {
+    gap: 8px;
+    padding: 0 15px;
+  }
+
+  .highlight strong {
+    font-size: 18px;
+  }
+
+  .highlight span {
+    font-size: 11px;
+  }
+
+  .section {
+    padding: 60px 20px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
+
 <body>
 
-<header>
-  <div class="tag">OFFICIAL DISCORD BOT</div>
-  <h1>SENSEI ONE</h1>
-  <p class="subtitle">
-    One Bot, Endless Possibilities.<br>
-    Tek Bot, Sınırsız Olanak.
+<nav>
+  <div class="nav-inner">
+
+    <a class="brand" href="#home">
+      <img src="logo.webp.png" alt="Sensei One">
+      Sensei One
+    </a>
+
+    <div class="nav-links">
+      <a href="#home" data-tr="Ana Sayfa" data-en="Home">Ana Sayfa</a>
+      <a href="#features" data-tr="Özellikler" data-en="Features">Özellikler</a>
+      <a href="terms.html" data-tr="Hizmet Koşulları" data-en="Terms">Hizmet Koşulları</a>
+      <a href="privacy.html" data-tr="Gizlilik" data-en="Privacy">Gizlilik</a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="lang-btn" id="language" onclick="toggleLanguage()">EN</button>
+
+      <button class="btn btn-primary btn-small" onclick="inviteBot()" data-tr="+ Sunucuya Ekle" data-en="+ Add to Discord">
+        + Sunucuya Ekle
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<main>
+
+<section class="hero" id="home">
+  <div class="hero-inner">
+
+    <div class="hero-content">
+
+      <div class="verified">
+        <span class="check">✓ APP</span>
+        <span data-tr="DOĞRULANMIŞ DISCORD BOTU" data-en="VERIFIED DISCORD BOT">
+          DOĞRULANMIŞ DISCORD BOTU
+        </span>
+      </div>
+
+      <h1 class="gradient-text">SENSEI ONE</h1>
+
+      <h2 data-tr="Tek Bot, Sınırsız Olanak." data-en="One Bot, Endless Possibilities.">
+        Tek Bot, Sınırsız Olanak.
+      </h2>
+
+      <p data-tr="Discord deneyimini bir üst seviyeye taşı. Müzik, moderasyon, destek, seviye ve eğlence sistemlerini tek bir güçlü botta keşfet." data-en="Take your Discord experience to the next level. Discover music, moderation, support, leveling and entertainment in one powerful bot.">
+        Discord deneyimini bir üst seviyeye taşı. Müzik, moderasyon, destek, seviye ve eğlence sistemlerini tek bir güçlü botta keşfet.
+      </p>
+
+      <div class="hero-buttons">
+
+        <button class="btn btn-primary" onclick="inviteBot()" data-tr="+ Discord'a Ekle" data-en="+ Add to Discord">
+          + Discord'a Ekle
+        </button>
+
+        <a class="btn btn-secondary" href="#features" data-tr="Özellikleri Keşfet ↓" data-en="Explore Features ↓">
+          Özellikleri Keşfet ↓
+        </a>
+
+      </div>
+
+    </div>
+
+    <div class="hero-art">
+      <img src="logo.webp.png" alt="Sensei One official logo">
+    </div>
+
+  </div>
+</section>
+
+<div class="highlights">
+
+  <div class="highlight">
+    <strong>✓</strong>
+    <span data-tr="Discord Doğrulamalı" data-en="Discord Verified">
+      Discord Doğrulamalı
+    </span>
+  </div>
+
+  <div class="highlight">
+    <strong>TR / EN</strong>
+    <span data-tr="Çift Dil Desteği" data-en="Bilingual Support">
+      Çift Dil Desteği
+    </span>
+  </div>
+
+  <div class="highlight">
+    <strong>5+</strong>
+    <span data-tr="Özellik Kategorisi" data-en="Feature Categories">
+      Özellik Kategorisi
+    </span>
+  </div>
+
+</div>
+
+<section class="section" id="features">
+
+  <div class="section-heading">
+
+    <div class="eyebrow" data-tr="SENSEI ONE ÖZELLİKLERİ" data-en="SENSEI ONE FEATURES">
+      SENSEI ONE ÖZELLİKLERİ
+    </div>
+
+    <h2 data-tr="İhtiyacın Olan Her Şey" data-en="Everything You Need">
+      İhtiyacın Olan Her Şey
+    </h2>
+
+    <p data-tr="Sunucun için geliştirilmiş güçlü sistemleri keşfet." data-en="Discover powerful systems designed for your community.">
+      Sunucun için geliştirilmiş güçlü sistemleri keşfet.
+    </p>
+
+  </div>
+
+  <div class="features">
+
+    <article class="feature">
+      <div class="feature-icon">♫</div>
+      <h3 data-tr="Müzik Sistemi" data-en="Music System">Müzik Sistemi</h3>
+      <p data-tr="Sevdiğin şarkıları dinle, müzik sıranı yönet ve arkadaşlarınla müziğin keyfini çıkar." data-en="Listen to your favorite tracks, manage your queue and enjoy music with friends.">
+        Sevdiğin şarkıları dinle, müzik sıranı yönet ve arkadaşlarınla müziğin keyfini çıkar.
+      </p>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">🎫</div>
+      <h3 data-tr="Destek Sistemi" data-en="Ticket System">Destek Sistemi</h3>
+      <p data-tr="Kategorili destek talepleri, yetkili yönetimi ve ticket kayıtlarıyla düzenli bir destek deneyimi." data-en="Organized support with ticket categories, staff management and ticket transcripts.">
+        Kategorili destek talepleri, yetkili yönetimi ve ticket kayıtlarıyla düzenli bir destek deneyimi.
+      </p>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">🛡</div>
+      <h3 data-tr="Moderasyon" data-en="Moderation">Moderasyon</h3>
+      <p data-tr="Susturma, uzaklaştırma ve yasaklama araçlarıyla topluluğunu yönet." data-en="Manage your community with timeout, kick and ban tools.">
+        Susturma, uzaklaştırma ve yasaklama araçlarıyla topluluğunu yönet.
+      </p>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">▥</div>
+      <h3 data-tr="Seviye Sistemi" data-en="Leveling System">Seviye Sistemi</h3>
+      <p data-tr="XP kazan, seviyeni yükselt ve topluluk içerisindeki ilerlemeni takip et." data-en="Earn XP, level up and track your progress within the community.">
+        XP kazan, seviyeni yükselt ve topluluk içerisindeki ilerlemeni takip et.
+      </p>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">🎮</div>
+      <h3 data-tr="Eğlence" data-en="Entertainment">Eğlence</h3>
+      <p data-tr="Eğlenceli komutlar ve interaktif oyunlarla arkadaşlarınla keyifli vakit geçir." data-en="Enjoy fun commands and interactive games with your friends.">
+        Eğlenceli komutlar ve interaktif oyunlarla arkadaşlarınla keyifli vakit geçir.
+      </p>
+    </article>
+
+    <article class="feature">
+      <div class="feature-icon">✦</div>
+      <h3 data-tr="Ve Daha Fazlası" data-en="And Much More">Ve Daha Fazlası</h3>
+      <p data-tr="Gelişmeye devam eden Sensei One ile yeni özellikleri ve gelecek güncellemeleri keşfet." data-en="Discover new features and future updates as Sensei One continues to evolve.">
+        Gelişmeye devam eden Sensei One ile yeni özellikleri ve gelecek güncellemeleri keşfet.
+      </p>
+    </article>
+
+  </div>
+</section>
+
+<section class="banner-section">
+  <img src="banner.webp.png" alt="Sensei One official banner" loading="lazy">
+</section>
+
+<section class="cta">
+
+  <h2 data-tr="Sunucunu Bir Üst Seviyeye Taşı" data-en="Take Your Server to the Next Level">
+    Sunucunu Bir Üst Seviyeye Taşı
+  </h2>
+
+  <p data-tr="Sensei One ile Discord deneyimini yeniden keşfet." data-en="Rediscover your Discord experience with Sensei One.">
+    Sensei One ile Discord deneyimini yeniden keşfet.
   </p>
-</header>
 
-<section class="features">
-
-  <div class="feature">
-    <div class="emoji">🎵</div>
-    <h3>Music</h3>
-    <p>Müzik Sistemi</p>
-  </div>
-
-  <div class="feature">
-    <div class="emoji">🎫</div>
-    <h3>Ticket</h3>
-    <p>Destek Sistemi</p>
-  </div>
-
-  <div class="feature">
-    <div class="emoji">🛡️</div>
-    <h3>Moderation</h3>
-    <p>Moderasyon</p>
-  </div>
-
-  <div class="feature">
-    <div class="emoji">📈</div>
-    <h3>Leveling</h3>
-    <p>Seviye Sistemi</p>
-  </div>
-
-  <div class="feature">
-    <div class="emoji">🎮</div>
-    <h3>Entertainment</h3>
-    <p>Eğlence</p>
-  </div>
-
-  <div class="feature">
-    <div class="emoji">✨</div>
-    <h3>And More</h3>
-    <p>Ve Çok Daha Fazlası</p>
-  </div>
+  <button class="btn btn-primary" onclick="inviteBot()" data-tr="+ Sensei One'ı Ekle" data-en="+ Add Sensei One">
+    + Sensei One'ı Ekle
+  </button>
 
 </section>
 
-<div class="links">
-  <a href="terms.html">
-    📜 Terms of Service
-  </a>
-  <a href="privacy.html">
-    🔒 Privacy Policy
-  </a>
-</div>
+</main>
 
 <footer>
-  © 2026 Sensei One — All Rights Reserved.
+
+  <div class="footer-inner">
+
+    <div>
+
+      <a class="brand" href="#home">
+        <img src="logo.webp.png" alt="Sensei One">
+        Sensei One
+      </a>
+
+      <p class="footer-description">
+        One Bot, Endless Possibilities.<br>
+        Tek Bot, Sınırsız Olanak.
+      </p>
+
+    </div>
+
+    <div class="footer-links">
+      <strong data-tr="Keşfet" data-en="Explore">Keşfet</strong>
+      <a href="#home" data-tr="Ana Sayfa" data-en="Home">Ana Sayfa</a>
+      <a href="#features" data-tr="Özellikler" data-en="Features">Özellikler</a>
+    </div>
+
+    <div class="footer-links">
+      <strong data-tr="Yasal" data-en="Legal">Yasal</strong>
+      <a href="terms.html" data-tr="Hizmet Koşulları" data-en="Terms of Service">Hizmet Koşulları</a>
+      <a href="privacy.html" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a>
+    </div>
+
+  </div>
+
+  <div class="copyright">
+    © 2026 Sensei One — All Rights Reserved.
+    <br><br>
+    <span data-tr="Discord ile resmi bir bağlantısı bulunmamaktadır." data-en="Not affiliated with Discord.">
+      Discord ile resmi bir bağlantısı bulunmamaktadır.
+    </span>
+  </div>
+
 </footer>
+
+<script>
+let currentLanguage = "tr";
+
+const INVITE_URL = "";
+
+function setLanguage(lang) {
+  currentLanguage = lang;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-tr][data-en]").forEach(element => {
+    element.textContent = element.dataset[lang];
+  });
+
+  document.getElementById("language").textContent =
+    lang === "tr" ? "EN" : "TR";
+
+  try {
+    localStorage.setItem("sensei-language", lang);
+  } catch (error) {}
+}
+
+function toggleLanguage() {
+  setLanguage(currentLanguage === "tr" ? "en" : "tr");
+}
+
+function inviteBot() {
+  if (!INVITE_URL) {
+    alert(currentLanguage === "tr"
+      ? "Davet bağlantısı yakında eklenecek."
+      : "The invite link will be available soon.");
+    return;
+  }
+
+  window.open(INVITE_URL, "_blank", "noopener,noreferrer");
+}
+
+try {
+  const savedLanguage = localStorage.getItem("sensei-language");
+  setLanguage(savedLanguage === "en" ? "en" : "tr");
+} catch (error) {
+  setLanguage("tr");
+}
+</script>
 
 </body>
 </html>
