@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensei One | Commands</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0913;color:#f5f2ff;font:16px system-ui,sans-serif}
+nav{display:flex;align-items:center;gap:16px;padding:18px max(5%,20px);border-bottom:1px solid #33234b;background:#100d1c;flex-wrap:wrap}
+nav img{width:42px;border-radius:12px}
+nav a{color:#ddd2fa;text-decoration:none}
+nav strong{margin-right:auto}
+button{cursor:pointer;color:#eee5ff;background:#211733;border:1px solid #52377b;border-radius:9px;padding:10px 15px;font:inherit}
+button:hover,button.active{background:#713bc1;border-color:#a477ef}
+main{max-width:1100px;margin:auto;padding:45px 20px}
+h1{font-size:clamp(32px,6vw,54px);margin:0;color:#c5a1ff}
+p{color:#bcb2d1;line-height:1.6}
+input{width:100%;padding:16px;background:#161020;border:1px solid #503776;border-radius:12px;color:white;font:inherit;margin:18px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.item{background:#151020;border:1px solid #35244e;border-radius:14px;padding:20px}
+.item h3{margin:0 0 10px}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+code{color:#d5baff;overflow-wrap:anywhere}
+.tag{font-size:12px;color:#c4a4ff}
+footer{text-align:center;padding:30px;color:#a99bbf}
+footer a{color:#c5a1ff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d5baff;outline-offset:3px}
+</style>
+</head>
+
+<body>
+
+<nav>
+<img src="logo.webp.png" alt="Sensei One">
+<strong>Sensei One</strong>
+<a href="index.html" id="home">Ana Sayfa</a>
+<a href="https://discord.com/oauth2/authorize?client_id=1579750119979618337" id="invite">Discord'a Ekle</a>
+<button id="lang">EN</button>
+</nav>
+
+<main>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<input id="search" type="search" aria-label="Search commands">
+<div class="filters" id="filters"></div>
+<div class="items" id="items"></div>
+<p id="empty" hidden></p>
+</main>
+
+<footer>
+Sensei One ·
+<a href="terms.html" id="terms">Hizmet Koşulları</a> ·
+<a href="privacy.html" id="privacy">Gizlilik</a>
+</footer>
+
+<script>
+
+const cats=[
+['all','Tümü','All'],
+['music','🎵 Müzik','🎵 Music'],
+['mod','🛡️ Moderasyon','🛡️ Moderation'],
+['level','📈 Seviye','📈 Leveling'],
+['ticket','🎫 Destek','🎫 Support'],
+['welcome','👋 Karşılama','👋 Welcome'],
+['fun','🔮 Eğlence','🔮 Entertainment']
+];
+
+const data=[
+
+// MUSIC SYSTEM
+
+['music','!başla şarkı adı','!play song name',
+'Müzik başlatır.',
+'Plays music.'],
+
+['music','!başla YouTube linki','!play YouTube link',
+'Bağlantıdan müzik açar.',
+'Plays music from a link.'],
+
+['music','!duraklat','!pause',
+'Müziği duraklatır.',
+'Pauses music.'],
+
+['music','!devam','!resume',
+'Müziği devam ettirir.',
+'Resumes music.'],
+
+['music','!geç','!skip',
+'Sonraki şarkıya geçer.',
+'Skips to the next song.'],
+
+['music','!sıra','!queue',
+'Şarkı listesini gösterir.',
+'Shows the queue.'],
+
+['music','!ses 50','!volume 50',
+'Ses seviyesini ayarlar.',
+'Adjusts volume.'],
+
+['music','!çık','!leave',
+'Ses kanalından ayrılır.',
+'Leaves the voice channel.'],
+
+['music','!yardım','!help',
+'Müzik komutlarını gösterir.',
+'Shows music commands.'],
+
+// MODERATION SYSTEM
+
+['mod','!sustur @üye 10m sebep','!mute @user 10m reason',
+'Üyeyi süreli susturur. m: dakika, h: saat, d: gün.',
+'Temporarily times out a member. m: minutes, h: hours, d: days.',
+'staff'],
+
+['mod','!susturmaaç @üye','!unmute @user',
+'Susturmayı kaldırır.',
+'Removes a timeout.',
+'staff'],
+
+['mod','!at @üye sebep','!kick @user reason',
+'Üyeyi sunucudan atar.',
+'Kicks a member.',
+'staff'],
+
+['mod','!yasakla @üye sebep','!ban @user reason',
+'Üyeyi yasaklar.',
+'Bans a member.',
+'admin'],
+
+['mod','!yasakaç kullanıcıID','!unban userID',
+'Yasağı kaldırır.',
+'Removes a ban.',
+'admin'],
+
+['mod','!uyar @üye sebep','!warn @user reason',
+'Üyeye uyarı verir.',
+'Warns a member.',
+'staff'],
+
+['mod','!temizle 50','!clear 50',
+'Belirtilen sayıda mesajı siler.',
+'Deletes the specified number of messages.',
+'staff'],
+
+['mod','!sicil @üye','!history @user',
+'Ceza geçmişini gösterir.',
+'Shows punishment history.',
+'staff'],
+
+['mod','!modyardım','!modhelp',
+'Moderasyon komutlarını gösterir.',
+'Shows moderation commands.'],
+
+// LEVEL SYSTEM
+
+['level','!seviye','!rank / !level',
+'Kişisel seviye ve XP kartını gösterir.',
+'Shows your level and XP card.'],
+
+['level','!seviye @üye','!rank @user',
+'Etiketlenen üyenin seviye kartını gösterir.',
+'Shows another member’s rank card.'],
+
+['level','!sıralama','!leaderboard / !top',
+'En yüksek XP’ye sahip 10 üyeyi gösterir.',
+'Shows the top 10 members by XP.'],
+
+['level','!xpver @üye 100','!addxp @user 100',
+'XP ekler.',
+'Adds XP.',
+'admin'],
+
+['level','!xpal @üye 100','!removexp @user 100',
+'XP çıkarır.',
+'Removes XP.',
+'admin'],
+
+['level','!seviyever @üye 5','!setlevel @user 5',
+'Üyenin seviyesini ayarlar.',
+'Sets a member’s level.',
+'admin'],
+
+['level','!seviyesıfırla @üye','!resetlevel @user',
+'XP ve seviyeyi sıfırlar.',
+'Resets XP and level.',
+'admin'],
+
+['level','','',
+'Mesaj başına 15–25 XP (60 saniye bekleme); uygun ses kanallarında dakika başına 5 XP. Tek başına veya AFK kanalında XP kazanılmaz.',
+'15–25 XP per message (60-second cooldown); 5 XP per minute in eligible voice channels. No XP when alone or in AFK channels.'],
+
+// TICKET SYSTEM
+
+['ticket','','',
+'Destek panelinde Türkçe veya İngilizce seçin. Ardından Genel Destek, Üye Şikayeti, Sensei Coin Desteği, Rob Run Desteği veya Öneri ve Geri Bildirim kategorisini seçin. Özel destek kanalı açılır.',
+'Select Turkish or English on the support panel, then General Support, Member Report, Sensei Coin Support, Rob Run Support or Suggestions & Feedback. A private ticket channel opens.'],
+
+['ticket','','',
+'Yetkililer talepleri üstlenebilir. Ticket kayıtları oluşturulabilir.',
+'Staff can claim tickets and create transcripts.'],
+
+// WELCOME SYSTEM
+
+['welcome','','',
+'Sunucuya katılan ve ayrılan üyeler için otomatik görselli bildirimler. Komut gerekmez.',
+'Automatic illustrated join and leave notifications. No command required.'],
+
+// AKINATOR SYSTEM
+
+['fun','!aki','!aki',
+'Aklından bir karakter tut ve cevap butonlarıyla ilerle. Sistem geliştirme aşamasındadır.',
+'Think of a character and answer using interactive buttons. This feature is under development.',
+'beta']
+
+];
+
+let lang='tr';
+let cat='all';
+
+const $=id=>document.getElementById(id);
+const tr=()=>lang==='tr';
+
+function render(){
+
+document.documentElement.lang=lang;
+
+$('title').textContent=tr()
+?'Komut Rehberi'
+:'Command Guide';
+
+$('intro').textContent=tr()
+?'Sensei One komutlarını ve sistemlerini keşfet. Örnek komutlardaki üye, sebep ve değerleri ihtiyacına göre değiştir.'
+:'Explore Sensei One commands and systems. Replace example users, reasons and values as needed.';
+
+$('home').textContent=tr()?'Ana Sayfa':'Home';
+
+$('invite').textContent=tr()
+?"Discord'a Ekle"
+:'Add to Discord';
+
+$('terms').textContent=tr()
+?'Hizmet Koşulları'
+:'Terms';
+
+$('privacy').textContent=tr()
+?'Gizlilik'
+:'Privacy';
+
+$('lang').textContent=tr()?'EN':'TR';
+
+$('search').placeholder=tr()
+?'Komut veya özellik ara…'
+:'Search commands or features…';
+
+$('filters').replaceChildren();
+
+for(const c of cats){
+
+let b=document.createElement('button');
+
+b.textContent=c[tr()?1:2];
+
+b.className=cat===c[0]?'active':'';
+
+b.setAttribute('aria-pressed',cat===c[0]);
+
+b.onclick=()=>{
+cat=c[0];
+render();
+};
+
+$('filters').append(b);
+
+}
+
+const q=$('search').value.toLocaleLowerCase(lang);
+
+$('items').replaceChildren();
+
+for(const d of data){
+
+if(cat!=='all'&&cat!==d[0])continue;
+
+if(
+!d.join(' ').toLocaleLowerCase(lang).includes(q)
+&&
+!cats.find(c=>c[0]===d[0]).join(' ').toLocaleLowerCase(lang).includes(q)
+)continue;
+
+let a=document.createElement('article');
+
+a.className='item';
+
+let h=document.createElement('h3');
+
+h.textContent=cats.find(c=>c[0]===d[0])[tr()?1:2];
+
+a.append(h);
+
+if(d[5]){
+
+let t=document.createElement('div');
+
+t.className='tag';
+
+t.textContent=d[5]==='beta'
+?'BETA'
+:d[5]==='admin'
+?(tr()?'Yönetici ve uygun yetkiler':'Admin / appropriate permissions')
+:(tr()?'Yetkili komutu':'Staff command');
+
+a.append(t);
+
+}
+
+for(const command of (d[tr()?1:2]||'').split(' / ').filter(Boolean)){
+
+let r=document.createElement('div');
+
+r.className='cmd';
+
+let code=document.createElement('code');
+
+code.textContent=command;
+
+let b=document.createElement('button');
+
+b.textContent=tr()?'Kopyala':'Copy';
+
+b.onclick=async()=>{
+
+try{
+
+await navigator.clipboard.writeText(command);
+
+b.textContent=tr()?'Kopyalandı':'Copied';
+
+}catch{
+
+b.textContent=tr()?'Elle kopyala':'Copy manually';
+
+}
+
+};
+
+r.append(code,b);
+
+a.append(r);
+
+}
+
+let p=document.createElement('p');
+
+p.textContent=d[tr()?3:4];
+
+a.append(p);
+
+$('items').append(a);
+
+}
+
+$('empty').hidden=!!$('items').children.length;
+
+$('empty').textContent=tr()
+?'Sonuç bulunamadı.'
+:'No results found.';
+
+}
+
+$('lang').onclick=()=>{
+lang=tr()?'en':'tr';
+render();
+};
+
+$('search').oninput=render;
+
+render();
+
+</script>
+
+</body>
+</html>
