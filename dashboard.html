@@ -491,8 +491,24 @@ async function loadDashboard() {
   }
 }
 
-document.getElementById("logout").addEventListener("click", () => {
-  window.location.href = "/api/auth/logout";
+document.getElementById("logout").addEventListener("click", async (event) => {
+  event.preventDefault();
+
+  try {
+    const response = await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Logout failed");
+    }
+
+    window.location.replace("/");
+  } catch (error) {
+    alert("Çıkış yapılamadı. Lütfen tekrar deneyin.");
+  }
 });
 
 loadDashboard();
