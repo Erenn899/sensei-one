@@ -1,4 +1,3 @@
-
 import {
   verifySession,
   getSessionCookie
@@ -59,6 +58,59 @@ export async function onRequestGet({ request, env }) {
 
     const guilds = await response.json();
 
+    let botGuildIds = null;
+
+    if (env.DISCORD_BOT_TOKEN) {
+      try {
+        const ids = new Set();
+        let after = "0";
+
+        while (true) {
+          const botResponse = await fetch(
+            `https://discord.com/api/v10/users/@me/guilds?limit=200&after=${after}`,
+            {
+              headers: {
+                Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`
+              }
+            }
+          );
+
+          if (!botResponse.ok) {
+            throw new Error("BOT_API_ERROR");
+          }
+
+          const botGuilds = await botResponse.json();
+
+          for (const guild of botGuilds) {
+            ids.add(guild.id);
+          }
+
+          if (botGuilds.length < 200) {
+            break;
+          }
+
+          const next = botGuilds.reduce(
+            (max, guild) =>
+              BigInt(guild.id) > BigInt(max)
+                ? guild.id
+                : max,
+            after
+          );
+
+          if (next === after) {
+            throw new Error("PAGINATION_ERROR");
+          }
+
+          after = next;
+        }
+
+        botGuildIds = ids;
+
+      } catch {
+        botGuildIds = null;
+      }
+    }
+
     const manageableGuilds = guilds
       .filter(guild => {
         const permissions = BigInt(guild.permissions || "0");
@@ -76,7 +128,9 @@ export async function onRequestGet({ request, env }) {
         name: guild.name,
         icon: guild.icon,
         owner: guild.owner,
-        botInstalled: null
+        botInstalled: botGuildIds === null
+          ? null
+          : botGuildIds.has(guild.id)
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
