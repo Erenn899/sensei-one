@@ -496,7 +496,24 @@ document.getElementById("logout").addEventListener("click", () => {
 });
 
 loadDashboard();
+function updateActiveMenu() {
+  const isServers = window.location.hash === "#servers";
 
+  document.querySelectorAll(".sidebar .menu-item")
+    .forEach(item => {
+      item.classList.remove("active");
+    });
+
+  const selector = isServers
+    ? '.sidebar a[href="#servers"]'
+    : '.sidebar a[href="/dashboard"]';
+
+  document.querySelector(selector)?.classList.add("active");
+}
+
+window.addEventListener("hashchange", updateActiveMenu);
+
+updateActiveMenu();
 </script>
 
 </body>
