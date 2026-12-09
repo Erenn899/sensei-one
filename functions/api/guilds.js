@@ -1,3 +1,4 @@
+
 import {
   verifySession,
   getSessionCookie
@@ -50,6 +51,7 @@ export async function onRequestGet({ request, env }) {
 
     if (!response.ok) {
       console.error("DISCORD USER API STATUS:", response.status);
+
       return json({
         error: response.status === 401
           ? "RELOGIN_REQUIRED"
@@ -61,7 +63,11 @@ export async function onRequestGet({ request, env }) {
 
     let botGuildIds = null;
 
-    if (env.DISCORD_BOT_TOKEN) {
+    const botToken = (env.DISCORD_BOT_TOKEN || "").trim();
+
+    console.log("BOT TOKEN EXISTS:", Boolean(botToken));
+
+    if (botToken) {
       try {
         const ids = new Set();
         let after = "0";
@@ -71,10 +77,12 @@ export async function onRequestGet({ request, env }) {
             `https://discord.com/api/v10/users/@me/guilds?limit=200&after=${after}`,
             {
               headers: {
-                Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`
+                Authorization: `Bot ${botToken}`
               }
             }
           );
+
+          console.log("BOT API STATUS:", botResponse.status);
 
           if (!botResponse.ok) {
             throw new Error(`BOT_API_ERROR_${botResponse.status}`);
@@ -107,14 +115,23 @@ export async function onRequestGet({ request, env }) {
 
         botGuildIds = ids;
 
+        console.log("BOT GUILDS COUNT:", ids.size);
+
       } catch (error) {
-  console.error("Bot guild check failed:",
-    /^BOT_API_ERROR_\d{3}$/.test(error.message)
-      ? error.message
-      : "UNKNOWN_ERROR"
-  );
-  botGuildIds = null;
-}
+        console.error(
+          "BOT GUILDS ERROR:",
+          /^BOT_API_ERROR_\d{3}$/.test(error.message)
+            ? error.message
+            : error.message === "PAGINATION_ERROR"
+              ? "PAGINATION_ERROR"
+              : "UNKNOWN_ERROR"
+        );
+
+        botGuildIds = null;
+      }
+
+    } else {
+      console.error("DISCORD_BOT_TOKEN IS MISSING");
     }
 
     const manageableGuilds = guilds
@@ -146,6 +163,8 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch {
+    console.error("GUILDS INTERNAL SERVER ERROR");
+
     return json({
       error: "INTERNAL_SERVER_ERROR"
     }, 500);
