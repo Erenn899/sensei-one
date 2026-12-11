@@ -1486,6 +1486,14 @@ document.getElementById("resetMusic")
 
   });
 
+document.getElementById("resetModerationCommands")
+  .addEventListener("click", () => {
+    for (const input of Object.values(moderationCommandInputs)) {
+      input.value = "";
+    }
+    message.textContent = "Varsayılan moderasyon komutları seçildi. Kaydetmeyi unutma.";
+  });
+
 async function settingsRequest(id, options = {}, includeResources = false) {
 
   const response = await fetch(
@@ -1735,6 +1743,23 @@ form.addEventListener("submit", async event => {
 
   }
 
+  body.moderation_commands = {};
+
+  for (const [key, input] of Object.entries(moderationCommandInputs)) {
+    const command = input.value.trim().normalize("NFC");
+    if (!command) continue;
+    const normalized = command.toLowerCase();
+    if (command.length > 32 || /[\s\p{C}]/u.test(command) || used.has(normalized)) {
+      message.textContent = "Komutlar benzersiz olmalı, boşluk içermemeli ve en fazla 32 karakter olmalıdır.";
+      musicPanel.hidden = true;
+      moderationPanel.hidden = false;
+      input.focus();
+      return;
+    }
+    used.add(normalized);
+    body.moderation_commands[key] = command;
+  }
+
   const moderation = readModeration();
 
   if (
@@ -1808,6 +1833,7 @@ form.addEventListener("submit", async event => {
 
       if (
         key === "music_commands" ||
+        key === "moderation_commands" ||
         key === "moderation_settings"
       ) {
 
