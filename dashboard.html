@@ -570,7 +570,7 @@ button {
 
   <div class="menu-title">GENEL</div>
 
-  <a class="menu-item active" href="/dashboard">
+  <a class="menu-item active" href="#overview" id="overviewMenu">
     ◈ Genel Bakış
   </a>
 
@@ -619,7 +619,7 @@ button {
 
   <div class="content">
 
-    <section class="welcome">
+    <section class="welcome" id="overview">
 
       <h1>Hoş geldin, <span id="welcome-name"></span>!</h1>
 
@@ -1651,7 +1651,7 @@ function updateActiveMenu() {
 
   const selector = isServers
     ? '.sidebar a[href="#servers"]'
-    : '.sidebar a[href="/dashboard"]';
+    : '.sidebar a[href="#overview"]';
 
   document.querySelector(selector)
     ?.classList.add("active");
