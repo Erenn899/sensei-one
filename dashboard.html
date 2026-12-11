@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -48,6 +47,7 @@ button {
   padding: 25px 18px;
   background: #100b19;
   border-right: 1px solid var(--border);
+  overflow-y: auto;
 }
 
 .brand {
@@ -248,43 +248,6 @@ button {
   color: var(--muted);
 }
 
-@media(max-width:1000px) {
-  .cards {
-    grid-template-columns: repeat(2,1fr);
-  }
-}
-
-@media(max-width:700px) {
-  .sidebar {
-    position: relative;
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .brand {
-    margin-bottom: 15px;
-  }
-
-  .sidebar .menu-title,
-  .sidebar .disabled {
-    display: none;
-  }
-
-  .main {
-    margin-left: 0;
-  }
-
-  .content,
-  .topbar {
-    padding: 20px;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-  }
-}
-
 .guild-stats {
   display: flex;
   flex-wrap: wrap;
@@ -357,14 +320,134 @@ button {
   border-radius: 12px;
 }
 
-#settingsForm { margin: 20px 0; }
-#language { background: #100b19; color: white; border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin: 0 12px; }
-.module-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 0; border-bottom:1px solid var(--border); cursor:pointer; }
-.module-row input { appearance:none; width:44px; height:24px; border-radius:20px; background:#494254; position:relative; cursor:pointer; flex-shrink:0; }
-.module-row input:checked { background:#9333ea; }
-.module-row input::after { content:''; position:absolute; width:18px; height:18px; top:3px; left:3px; background:white; border-radius:50%; transition:transform .2s; }
-.module-row input:checked::after { transform:translateX(20px); }
-#saveSettings { margin-top:20px; }
+#settingsForm {
+  margin: 20px 0;
+}
+
+#language {
+  background: #100b19;
+  color: white;
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 8px;
+  margin: 0 12px;
+}
+
+.module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.module-row input {
+  appearance: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 20px;
+  background: #494254;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.module-row input:checked {
+  background: #9333ea;
+}
+
+.module-row input::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  top: 3px;
+  left: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform .2s;
+}
+
+.module-row input:checked::after {
+  transform: translateX(20px);
+}
+
+#saveSettings {
+  margin-top: 20px;
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.command-row input {
+  background: #100b19;
+  color: white;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  width: min(100%, 240px);
+}
+
+.command-row input:focus {
+  outline: 1px solid var(--purple);
+}
+
+#musicSettings {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#musicSettings button {
+  margin-top: 16px;
+}
+
+@media(max-width:1000px) {
+  .cards {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    margin-bottom: 15px;
+  }
+
+  .sidebar .menu-title,
+  .sidebar .disabled {
+    display: none;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .content,
+  .topbar {
+    padding: 20px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 
@@ -395,7 +478,10 @@ button {
 
   <div class="menu-title">BOT MODÜLLERİ</div>
 
-  <span class="menu-item disabled">♫ Müzik</span>
+  <a class="menu-item" href="#musicSettings" id="musicMenu">
+    ♫ Müzik
+  </a>
+
   <span class="menu-item disabled">🛡 Moderasyon</span>
   <span class="menu-item disabled">🎫 Destek Sistemi</span>
   <span class="menu-item disabled">▥ Seviye Sistemi</span>
@@ -438,7 +524,7 @@ button {
       <p>
         Sensei One yönetim paneline hoş geldin.
         Sunucularını ve bot özelliklerini tek bir
-        merkezden yönetmeye hazırlan.
+        merkezden yönet.
       </p>
 
       <span class="status">● Discord hesabı bağlı</span>
@@ -498,6 +584,28 @@ button {
 
           <div id="moduleControls"></div>
 
+          <section id="musicSettings" hidden>
+
+            <h3>♫ Özel Müzik Komutları</h3>
+
+            <p>
+              Müzik komutlarını kendi sunucuna göre özelleştir.
+              Herhangi bir ön ek kullanmak zorunda değilsin.
+              Boş bırakılan alanlar varsayılan komutları kullanır.
+            </p>
+
+            <div id="musicCommandControls"></div>
+
+            <button
+              type="button"
+              class="logout"
+              id="resetMusic"
+            >
+              Varsayılanlara Dön
+            </button>
+
+          </section>
+
           <button class="btn guild-action" type="submit" id="saveSettings">
             Değişiklikleri Kaydet
           </button>
@@ -505,8 +613,8 @@ button {
         </form>
 
         <p style="color:#86efac;">
-  ● Bot entegrasyonu aktif. Kaydedilen modül tercihleri sunucunuza uygulanır.
-</p>
+          ● Bot entegrasyonu aktif. Kaydedilen modül tercihleri sunucunuza uygulanır.
+        </p>
 
         <button class="logout" id="closeSelection" type="button">
           Seçimi kapat
@@ -524,7 +632,9 @@ button {
         <div class="card-icon">♫</div>
         <h3>Müzik Sistemi</h3>
         <p>Müzik ve oynatma ayarlarını yönet.</p>
-        <span class="soon">Yönetilebilir</span>
+        <button type="button" class="soon" id="musicCard">
+          Komutları Özelleştir
+        </button>
       </article>
 
       <article class="card">
@@ -577,14 +687,16 @@ button {
 <script>
 
 async function loadDashboard() {
+
   try {
+
     const response = await fetch("/api/auth/me", {
       credentials: "same-origin",
       cache: "no-store"
     });
 
     if (response.status === 401) {
-      window.location.replace("/api/auth/login");
+      window.location.replace("/");
       return;
     }
 
@@ -595,7 +707,7 @@ async function loadDashboard() {
     const data = await response.json();
 
     if (!data.authenticated || !data.user) {
-      window.location.replace("/api/auth/login");
+      window.location.replace("/");
       return;
     }
 
@@ -614,15 +726,20 @@ async function loadDashboard() {
     document.getElementById("dashboard").hidden = false;
 
   } catch (error) {
+
     document.getElementById("loading").textContent =
       "Oturum kontrol edilemedi. Lütfen sayfayı yenile.";
+
   }
+
 }
 
 document.getElementById("logout").addEventListener("click", async (event) => {
+
   event.preventDefault();
 
   try {
+
     const response = await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "same-origin",
@@ -636,21 +753,26 @@ document.getElementById("logout").addEventListener("click", async (event) => {
     window.location.replace("/");
 
   } catch (error) {
+
     alert("Çıkış yapılamadı. Lütfen tekrar deneyin.");
+
   }
+
 });
 
 async function loadGuilds() {
+
   const list = document.getElementById("guildList");
 
   try {
+
     const response = await fetch("/api/guilds", {
       credentials: "same-origin",
       cache: "no-store"
     });
 
     if (response.status === 401) {
-      window.location.replace("/api/auth/login");
+      window.location.replace("/");
       return;
     }
 
@@ -674,15 +796,16 @@ async function loadGuilds() {
         ? "—"
         : guilds.filter(g => g.botInstalled === true).length;
 
-    if (!data.guilds || data.guilds.length === 0) {
+    if (guilds.length === 0) {
       list.textContent =
         "Yönetebileceğin sunucu bulunamadı.";
       return;
     }
 
-    for (const guild of data.guilds) {
+    for (const guild of guilds) {
 
       const card = document.createElement("article");
+
       card.className = "card guild-card";
       card.style.textAlign = "center";
 
@@ -708,6 +831,7 @@ async function loadGuilds() {
         : "Yönetim Yetkisi";
 
       const status = document.createElement("span");
+
       status.className = "status";
 
       status.textContent =
@@ -732,7 +856,9 @@ async function loadGuilds() {
         action.type = "button";
         action.textContent = "Sunucuyu Yönet";
 
-        action.addEventListener("click", () => openSettings(guild));
+        action.addEventListener("click", () => {
+          openSettings(guild);
+        });
 
       } else if (guild.botInstalled === false) {
 
@@ -779,6 +905,7 @@ async function loadGuilds() {
       "Sunucular yüklenemedi. Lütfen tekrar giriş yap.";
 
   }
+
 }
 
 const modules = {
@@ -790,9 +917,56 @@ const modules = {
   welcome_enabled: "👋 Karşılama Sistemi"
 };
 
+const musicDefaults = {
+
+  play: [
+    "Müzik Başlatma",
+    "!başla / !play"
+  ],
+
+  pause: [
+    "Müziği Duraklatma",
+    "!duraklat / !pause"
+  ],
+
+  resume: [
+    "Müziğe Devam Etme",
+    "!devam / !resume"
+  ],
+
+  skip: [
+    "Şarkıyı Geçme",
+    "!geç / !skip"
+  ],
+
+  queue: [
+    "Şarkı Sırası",
+    "!sıra / !queue"
+  ],
+
+  volume: [
+    "Ses Seviyesi",
+    "!ses / !volume"
+  ],
+
+  leave: [
+    "Ses Kanalından Ayrılma",
+    "!çık / !leave"
+  ],
+
+  help: [
+    "Müzik Yardım Menüsü",
+    "!yardım / !help"
+  ]
+
+};
+
 const form = document.getElementById("settingsForm");
 const message = document.getElementById("settingsMessage");
 const save = document.getElementById("saveSettings");
+
+const musicPanel = document.getElementById("musicSettings");
+const musicInputs = {};
 
 let selectedGuild = null;
 let revision = 0;
@@ -800,9 +974,11 @@ let revision = 0;
 for (const [key, title] of Object.entries(modules)) {
 
   const label = document.createElement("label");
+
   label.className = "module-row";
 
   const input = document.createElement("input");
+
   input.type = "checkbox";
   input.id = key;
 
@@ -812,23 +988,130 @@ for (const [key, title] of Object.entries(modules)) {
 
 }
 
-async function settingsRequest(id, options = {}) {
+for (const [key, [title, placeholder]] of Object.entries(musicDefaults)) {
 
-  const response = await fetch("/api/settings?guild_id=" + encodeURIComponent(id), {
-    credentials: "same-origin",
-    cache: "no-store",
-    ...options
+  const label = document.createElement("label");
+
+  label.className = "command-row";
+
+  const input = document.createElement("input");
+
+  input.type = "text";
+  input.maxLength = 32;
+  input.placeholder = placeholder;
+  input.autocomplete = "off";
+  input.spellcheck = false;
+
+  musicInputs[key] = input;
+
+  label.append(
+    document.createTextNode(title),
+    input
+  );
+
+  document.getElementById("musicCommandControls").append(label);
+
+}
+
+function parseMusic(value) {
+
+  const parsed =
+    typeof value === "string"
+      ? JSON.parse(value)
+      : value;
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    Array.isArray(parsed)
+  ) {
+    throw new Error("Müzik ayarları okunamadı.");
+  }
+
+  return parsed;
+
+}
+
+function showMusic(event) {
+
+  event.preventDefault();
+
+  if (!selectedGuild || form.hidden) {
+
+    alert("Önce yönetmek istediğin sunucuyu seç.");
+
+    document.getElementById("servers").scrollIntoView({
+      behavior: "smooth"
+    });
+
+    return;
+
+  }
+
+  musicPanel.hidden = false;
+
+  document.querySelectorAll(".sidebar .menu-item")
+    .forEach(item => {
+      item.classList.remove("active");
+    });
+
+  document.getElementById("musicMenu")
+    .classList.add("active");
+
+  musicPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
   });
 
+}
+
+document.getElementById("musicMenu")
+  .addEventListener("click", showMusic);
+
+document.getElementById("musicCard")
+  .addEventListener("click", showMusic);
+
+document.getElementById("resetMusic")
+  .addEventListener("click", () => {
+
+    for (const input of Object.values(musicInputs)) {
+      input.value = "";
+    }
+
+    message.textContent =
+      "Varsayılan komutlar seçildi. Kaydetmeyi unutma.";
+
+  });
+
+async function settingsRequest(id, options = {}) {
+
+  const response = await fetch(
+    "/api/settings?guild_id=" + encodeURIComponent(id),
+    {
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options
+    }
+  );
+
   if (response.status === 401) {
-    location.replace("/api/auth/login");
+
+    location.replace("/");
+
     throw new Error("Oturum sona erdi.");
+
   }
 
   const data = await response.json();
 
   if (!response.ok || !data.success) {
-    throw new Error("Ayar işlemi başarısız (HTTP " + response.status + ").");
+
+    throw new Error(
+      "Ayar işlemi başarısız (HTTP " +
+      response.status +
+      ")."
+    );
+
   }
 
   return data;
@@ -841,19 +1124,21 @@ async function openSettings(guild) {
 
   selectedGuild = guild.id;
 
-  document.getElementById("selectedName").textContent = guild.name;
+  document.getElementById("selectedName").textContent =
+    guild.name;
 
   const panel = document.getElementById("selectedServer");
 
   panel.hidden = false;
   form.hidden = true;
+  musicPanel.hidden = true;
   save.disabled = false;
 
   message.textContent = "Ayarlar yükleniyor...";
 
   panel.scrollIntoView({
-    behavior:"smooth",
-    block:"nearest"
+    behavior: "smooth",
+    block: "nearest"
   });
 
   try {
@@ -870,8 +1155,20 @@ async function openSettings(guild) {
       data.settings.language === "tr" ? "tr" : "en";
 
     for (const key of Object.keys(modules)) {
+
       document.getElementById(key).checked =
         Number(data.settings[key]) === 1;
+
+    }
+
+    const music = parseMusic(
+      data.settings.music_commands
+    );
+
+    for (const [key, input] of Object.entries(musicInputs)) {
+
+      input.value = music[key] || "";
+
     }
 
     form.hidden = false;
@@ -881,7 +1178,9 @@ async function openSettings(guild) {
   } catch (error) {
 
     if (current === revision) {
+
       message.textContent = error.message;
+
     }
 
   }
@@ -898,12 +1197,67 @@ form.addEventListener("submit", async event => {
   const id = selectedGuild;
 
   const body = {
-    guild_id:id,
-    language:document.getElementById("language").value
+
+    guild_id: id,
+
+    language: document.getElementById("language").value
+
   };
 
   for (const key of Object.keys(modules)) {
-    body[key] = document.getElementById(key).checked ? 1 : 0;
+
+    body[key] =
+      document.getElementById(key).checked ? 1 : 0;
+
+  }
+
+  body.music_commands = {};
+
+  const used = new Set();
+
+  for (const [key, input] of Object.entries(musicInputs)) {
+
+    const command = input.value
+      .trim()
+      .normalize("NFC");
+
+    if (!command) continue;
+
+    const normalized = command.toLowerCase();
+
+    if (
+      command.length > 32 ||
+      /[\s\p{C}]/u.test(command)
+    ) {
+
+      message.textContent =
+        "Komutlar boşluk içeremez ve en fazla 32 karakter olabilir.";
+
+      musicPanel.hidden = false;
+
+      input.focus();
+
+      return;
+
+    }
+
+    if (used.has(normalized)) {
+
+      message.textContent =
+        "Aynı özel komutu iki farklı işlem için kullanamazsın.";
+
+      musicPanel.hidden = false;
+
+      input.focus();
+
+      return;
+
+    }
+
+    used.add(normalized);
+
+    body.music_commands[key] = command;
+
   }
 
   save.disabled = true;
@@ -913,53 +1267,105 @@ form.addEventListener("submit", async event => {
   try {
 
     await settingsRequest(id, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(body)
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify(body)
+
     });
 
     const data = await settingsRequest(id);
 
     if (current !== revision) return;
 
-    if (!data.settings || Object.keys(body).some(key =>
-      String(data.settings[key]) !== String(body[key])
-    )) {
-      throw new Error("Kaydedilen ayarlar doğrulanamadı.");
+    if (!data.settings) {
+
+      throw new Error(
+        "Kaydedilen ayarlar doğrulanamadı."
+      );
+
     }
 
-    message.textContent = "✓ Ayarlar başarıyla kaydedildi.";
+    const invalid = Object.keys(body).some(key => {
+
+      if (key === "music_commands") {
+
+        const actual = parseMusic(
+          data.settings[key]
+        );
+
+        return (
+          Object.keys(actual).length !==
+          Object.keys(body[key]).length ||
+
+          Object.keys(body[key]).some(k =>
+            actual[k] !== body[key][k]
+          )
+        );
+
+      }
+
+      return String(data.settings[key]) !==
+        String(body[key]);
+
+    });
+
+    if (invalid) {
+
+      throw new Error(
+        "Kaydedilen ayarlar doğrulanamadı."
+      );
+
+    }
+
+    message.textContent =
+      "✓ Ayarlar başarıyla kaydedildi.";
 
   } catch (error) {
 
     if (current === revision) {
+
       message.textContent = error.message;
+
     }
 
   } finally {
 
     if (current === revision) {
+
       save.disabled = false;
+
     }
 
   }
 
 });
 
-document.getElementById("closeSelection").addEventListener("click", () => {
+document.getElementById("closeSelection")
+  .addEventListener("click", () => {
 
-  revision++;
+    revision++;
 
-  selectedGuild = null;
+    selectedGuild = null;
 
-  document.getElementById("selectedServer").hidden = true;
+    musicPanel.hidden = true;
 
-});
+    document.getElementById("selectedServer").hidden = true;
+
+    updateActiveMenu();
+
+  });
 
 loadDashboard().then(() => {
 
   if (!document.getElementById("dashboard").hidden) {
+
     loadGuilds();
+
   }
 
 });
@@ -971,18 +1377,24 @@ function updateActiveMenu() {
 
   document.querySelectorAll(".sidebar .menu-item")
     .forEach(item => {
+
       item.classList.remove("active");
+
     });
 
   const selector = isServers
     ? '.sidebar a[href="#servers"]'
     : '.sidebar a[href="/dashboard"]';
 
-  document.querySelector(selector)?.classList.add("active");
+  document.querySelector(selector)
+    ?.classList.add("active");
 
 }
 
-window.addEventListener("hashchange", updateActiveMenu);
+window.addEventListener(
+  "hashchange",
+  updateActiveMenu
+);
 
 updateActiveMenu();
 
