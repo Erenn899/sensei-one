@@ -678,7 +678,58 @@ button { font: inherit; cursor: pointer; }
             Küfür Filtresi
             <input type="checkbox" id="antiProfanity">
           </label>
+<h4>Özel Moderasyon Komutları</h4>
 
+<p>Boş bırakılan alanlarda varsayılan komutlar kullanılır.</p>
+
+<label class="command-row">
+  Uyarı
+  <input type="text" id="modCmdWarn" placeholder="!uyar / !warn" maxlength="32">
+</label>
+
+<label class="command-row">
+  Susturma
+  <input type="text" id="modCmdMute" placeholder="!sustur / !mute" maxlength="32">
+</label>
+
+<label class="command-row">
+  Susturmayı Kaldırma
+  <input type="text" id="modCmdUnmute" placeholder="!susturmaaç / !unmute" maxlength="32">
+</label>
+
+<label class="command-row">
+  Sunucudan Atma
+  <input type="text" id="modCmdKick" placeholder="!at / !kick" maxlength="32">
+</label>
+
+<label class="command-row">
+  Yasaklama
+  <input type="text" id="modCmdBan" placeholder="!yasakla / !ban" maxlength="32">
+</label>
+
+<label class="command-row">
+  Yasak Kaldırma
+  <input type="text" id="modCmdUnban" placeholder="!yasakaç / !unban" maxlength="32">
+</label>
+
+<label class="command-row">
+  Mesaj Temizleme
+  <input type="text" id="modCmdClear" placeholder="!temizle / !clear" maxlength="32">
+</label>
+
+<label class="command-row">
+  Ceza Geçmişi
+  <input type="text" id="modCmdHistory" placeholder="!sicil / !history" maxlength="32">
+</label>
+
+<label class="command-row">
+  Moderasyon Yardımı
+  <input type="text" id="modCmdHelp" placeholder="!modyardım / !modhelp" maxlength="32">
+</label>
+
+<button type="button" id="resetModerationCommands">
+  Varsayılanlara Dön
+</button>
           <h4>Yetkili Rolleri ve Log Kanalı</h4>
 
           <label class="command-row">
@@ -1058,7 +1109,17 @@ const musicPanel = document.getElementById("musicSettings");
 const musicInputs = {};
 
 const moderationPanel = document.getElementById("moderationSettings");
-
+const moderationCommandInputs = {
+  warn: document.getElementById("modCmdWarn"),
+  mute: document.getElementById("modCmdMute"),
+  unmute: document.getElementById("modCmdUnmute"),
+  kick: document.getElementById("modCmdKick"),
+  ban: document.getElementById("modCmdBan"),
+  unban: document.getElementById("modCmdUnban"),
+  clear: document.getElementById("modCmdClear"),
+  history: document.getElementById("modCmdHistory"),
+  help: document.getElementById("modCmdHelp")
+};
 const moderationInputs = {
   anti_spam: document.getElementById("antiSpam"),
   anti_advertising: document.getElementById("antiAdvertising"),
@@ -1540,6 +1601,14 @@ async function openSettings(guild) {
     const moderation = parseMusic(
       data.settings.moderation_settings
     );
+
+    const moderationCommands = parseMusic(
+  data.settings.moderation_commands
+);
+
+for (const [key, input] of Object.entries(moderationCommandInputs)) {
+  input.value = moderationCommands[key] || "";
+}
 
     resourcesReady =
       Array.isArray(data.roles) &&
