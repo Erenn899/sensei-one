@@ -329,6 +329,74 @@ export async function onRequestPost({ request, env }) {
       updates.push("music_commands = ?");
       values.push(JSON.stringify(cleaned));
     }
+        if (body.moderation_commands !== undefined) {
+      const commands = body.moderation_commands;
+
+      const allowedCommands = [
+        "warn",
+        "mute",
+        "unmute",
+        "kick",
+        "clear",
+        "history",
+        "ban",
+        "unban",
+        "help"
+      ];
+
+      if (
+        !commands ||
+        typeof commands !== "object" ||
+        Array.isArray(commands)
+      ) {
+        return json({
+          error: "INVALID_MODERATION_COMMANDS"
+        }, 400);
+      }
+
+      const cleaned = {};
+      const used = new Set();
+
+      for (const [key, value] of Object.entries(commands)) {
+        if (!allowedCommands.includes(key)) {
+          return json({
+            error: "INVALID_COMMAND_TYPE"
+          }, 400);
+        }
+
+        if (typeof value !== "string") {
+          return json({
+            error: "INVALID_COMMAND"
+          }, 400);
+        }
+
+        const command = value.trim().normalize("NFC");
+
+        if (
+          command.length < 1 ||
+          command.length > 32 ||
+          /[\s\p{C}]/u.test(command)
+        ) {
+          return json({
+            error: "INVALID_COMMAND_FORMAT"
+          }, 400);
+        }
+
+        const normalized = command.toLowerCase();
+
+        if (used.has(normalized)) {
+          return json({
+            error: "DUPLICATE_COMMAND"
+          }, 400);
+        }
+
+        used.add(normalized);
+        cleaned[key] = command;
+      }
+
+      updates.push("moderation_commands = ?");
+      values.push(JSON.stringify(cleaned));
+    }
         if (body.moderation_settings !== undefined) {
       const settings = body.moderation_settings;
 
