@@ -48,7 +48,8 @@ export async function onRequestGet({ request, env }) {
         level_enabled,
         fun_enabled,
                 welcome_enabled,
-        music_commands,
+                music_commands,
+        moderation_settings,
         updated_at
       FROM guild_settings
       WHERE guild_id = ?
