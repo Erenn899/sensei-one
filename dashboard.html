@@ -448,6 +448,93 @@ button {
     grid-template-columns: 1fr;
   }
 }
+#guildPicker {
+  width: min(540px, 92vw);
+  max-height: 85vh;
+  padding: 28px;
+  color: white;
+  background: #15101f;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 20px 80px #0009;
+  overflow-y: auto;
+}
+
+#guildPicker::backdrop {
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(5px);
+}
+
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.picker-header h2 {
+  margin: 0;
+}
+
+.picker-close {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 26px;
+}
+
+.picker-description {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+#pickerGuilds {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.picker-guild {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  width: 100%;
+  background: #100b19;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: white;
+  text-align: left;
+  transition: .2s;
+}
+
+.picker-guild:hover {
+  background: #a855f720;
+  border-color: var(--purple);
+}
+
+.picker-guild img {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.picker-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.picker-info small {
+  display: block;
+  margin-top: 6px;
+  color: #86efac;
+}
+
+.picker-arrow {
+  color: #d8b4fe;
+  font-size: 22px;
+}
 </style>
 </head>
 
@@ -683,7 +770,40 @@ button {
 </main>
 
 </div>
+<dialog id="guildPicker" aria-labelledby="pickerTitle">
 
+  <div class="picker-header">
+
+    <h2 id="pickerTitle">♫ Sunucu Seç</h2>
+
+    <button
+      type="button"
+      class="picker-close"
+      id="closeGuildPicker"
+      aria-label="Kapat"
+    >
+      ×
+    </button>
+
+  </div>
+
+  <p class="picker-description">
+    Müzik ayarlarını düzenlemek istediğin
+    Discord sunucusunu seç.
+  </p>
+
+  <div id="pickerGuilds"></div>
+
+  <p style="
+    color:var(--muted);
+    text-align:center;
+    font-size:12px;
+    margin-top:24px;
+  ">
+    Sensei One — Sunucu Yönetimi
+  </p>
+
+</dialog>
 <script>
 
 async function loadDashboard() {
@@ -759,7 +879,8 @@ document.getElementById("logout").addEventListener("click", async (event) => {
   }
 
 });
-
+let availableGuilds = [];
+let guildsLoaded = false;
 async function loadGuilds() {
 
   const list = document.getElementById("guildList");
@@ -787,6 +908,11 @@ async function loadGuilds() {
     const guilds = Array.isArray(data.guilds)
       ? data.guilds
       : [];
+    availableGuilds = guilds.filter(
+  guild => guild.botInstalled === true
+);
+
+guildsLoaded = true;
 
     document.getElementById("guildCount").textContent =
       guilds.length;
@@ -1034,18 +1160,11 @@ function parseMusic(value) {
 
 function showMusic(event) {
 
-  event.preventDefault();
+  event?.preventDefault();
 
   if (!selectedGuild || form.hidden) {
-
-    alert("Önce yönetmek istediğin sunucuyu seç.");
-
-    document.getElementById("servers").scrollIntoView({
-      behavior: "smooth"
-    });
-
+    openGuildPicker();
     return;
-
   }
 
   musicPanel.hidden = false;
@@ -1064,6 +1183,105 @@ function showMusic(event) {
   });
 
 }
+
+function openGuildPicker() {
+
+  const dialog = document.getElementById("guildPicker");
+  const list = document.getElementById("pickerGuilds");
+
+  list.replaceChildren();
+
+  if (!guildsLoaded) {
+
+    list.textContent =
+      "Sunucular henüz yüklenemedi. Lütfen tekrar dene.";
+
+  } else if (availableGuilds.length === 0) {
+
+    list.textContent =
+      "Sensei One botunun kurulu olduğu yönetilebilir sunucu bulunamadı.";
+
+  } else {
+
+    for (const guild of availableGuilds) {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "picker-guild";
+
+      const icon = document.createElement("img");
+
+      icon.src = guild.icon
+        ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=128`
+        : "/logo.webp.png";
+
+      icon.alt = guild.name;
+
+      icon.addEventListener("error", () => {
+        icon.src = "/logo.webp.png";
+      }, { once: true });
+
+      const info = document.createElement("div");
+      info.className = "picker-info";
+
+      const name = document.createElement("strong");
+      name.textContent = guild.name;
+
+      const role = document.createElement("small");
+
+      role.textContent = guild.owner
+        ? "Sunucu Sahibi • Bot aktif"
+        : "Yönetim Yetkisi • Bot aktif";
+
+      const arrow = document.createElement("span");
+
+      arrow.className = "picker-arrow";
+      arrow.textContent = "›";
+
+      info.append(name, role);
+
+      button.append(icon, info, arrow);
+
+      button.addEventListener("click", async () => {
+
+        dialog.close();
+
+        await openSettings(guild);
+
+        if (selectedGuild === guild.id && !form.hidden) {
+          showMusic();
+        }
+
+      });
+
+      list.appendChild(button);
+
+    }
+
+  }
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+
+}
+
+document.getElementById("closeGuildPicker")
+  .addEventListener("click", () => {
+    document.getElementById("guildPicker").close();
+  });
+
+document.getElementById("guildPicker")
+  .addEventListener("click", event => {
+
+    if (event.target === event.currentTarget) {
+      event.currentTarget.close();
+    }
+
+  });
+
+ 
 
 document.getElementById("musicMenu")
   .addEventListener("click", showMusic);
