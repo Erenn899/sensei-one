@@ -270,6 +270,65 @@ export async function onRequestPost({ request, env }) {
       updates.push("music_commands = ?");
       values.push(JSON.stringify(cleaned));
     }
+        if (body.moderation_settings !== undefined) {
+      const settings = body.moderation_settings;
+
+      if (
+        !settings ||
+        typeof settings !== "object" ||
+        Array.isArray(settings)
+      ) {
+        return json({
+          error: "INVALID_MODERATION_SETTINGS"
+        }, 400);
+      }
+
+      const cleaned = {};
+
+      const booleanFields = [
+        "anti_spam",
+        "anti_advertising",
+        "anti_profanity"
+      ];
+
+      for (const key of booleanFields) {
+        if (settings[key] === undefined) continue;
+
+        if (typeof settings[key] !== "boolean") {
+          return json({
+            error: "INVALID_MODERATION_VALUE"
+          }, 400);
+        }
+
+        cleaned[key] = settings[key];
+      }
+
+      const idFields = [
+        "log_channel_id",
+        "moderator_role_id",
+        "admin_role_id"
+      ];
+
+      for (const key of idFields) {
+        if (settings[key] === undefined) continue;
+
+        const value = settings[key];
+
+        if (
+          typeof value !== "string" ||
+          (value !== "" && !/^\d{17,20}$/.test(value))
+        ) {
+          return json({
+            error: "INVALID_MODERATION_ID"
+          }, 400);
+        }
+
+        cleaned[key] = value;
+      }
+
+      updates.push("moderation_settings = ?");
+      values.push(JSON.stringify(cleaned));
+    }
     if (updates.length === 0) {
       return json({ error: "NO_CHANGES" }, 400);
     }
