@@ -102,7 +102,61 @@ async function authorize(request, env, guildId) {
 
   return null;
 }
+async function getGuildResources(env, guildId) {
 
+  const headers = {
+    Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`
+  };
+
+  const [rolesResponse, channelsResponse] =
+    await Promise.all([
+
+      fetch(
+        `https://discord.com/api/v10/guilds/${guildId}/roles`,
+        { headers }
+      ),
+
+      fetch(
+        `https://discord.com/api/v10/guilds/${guildId}/channels`,
+        { headers }
+      )
+
+    ]);
+
+  if (!rolesResponse.ok || !channelsResponse.ok) {
+    throw new Error("GUILD_RESOURCES_FAILED");
+  }
+
+  const roles = await rolesResponse.json();
+  const channels = await channelsResponse.json();
+
+  return {
+
+    roles: roles
+      .filter(role =>
+        role.id !== guildId &&
+        !role.managed
+      )
+      .sort((a, b) => b.position - a.position)
+      .map(role => ({
+        id: role.id,
+        name: role.name,
+        color: role.color,
+        position: role.position
+      })),
+
+    channels: channels
+      .filter(channel => channel.type === 0)
+      .sort((a, b) => a.position - b.position)
+      .map(channel => ({
+        id: channel.id,
+        name: channel.name,
+        position: channel.position
+      }))
+
+  };
+
+}
 async function ensureSettings(env, guildId) {
   await env.DB.prepare(`
     INSERT OR IGNORE INTO guild_settings (guild_id)
@@ -128,10 +182,15 @@ export async function onRequestGet({ request, env }) {
       WHERE guild_id = ?
     `).bind(guildId).first();
 
-    return json({
-      success: true,
-      settings
-    });
+    const resources = url.searchParams.get("resources") === "1"
+  ? await getGuildResources(env, guildId)
+  : {};
+
+return json({
+  success: true,
+  settings,
+  ...resources
+});
 
   } catch {
     console.error("SETTINGS_READ_FAILED");
@@ -325,7 +384,39 @@ export async function onRequestPost({ request, env }) {
 
         cleaned[key] = value;
       }
+const hasSelectedResources = idFields.some(
+  key => Boolean(cleaned[key])
+);
 
+if (hasSelectedResources) {
+
+  const resources = await getGuildResources(env, guildId);
+
+  for (const key of ["moderator_role_id", "admin_role_id"]) {
+
+    if (
+      cleaned[key] &&
+      !resources.roles.some(role => role.id === cleaned[key])
+    ) {
+      return json({
+        error: "INVALID_MODERATION_ROLE"
+      }, 400);
+    }
+
+  }
+
+  if (
+    cleaned.log_channel_id &&
+    !resources.channels.some(
+      channel => channel.id === cleaned.log_channel_id
+    )
+  ) {
+    return json({
+      error: "INVALID_LOG_CHANNEL"
+    }, 400);
+  }
+
+}
       updates.push("moderation_settings = ?");
       values.push(JSON.stringify(cleaned));
     }
