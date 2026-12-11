@@ -50,6 +50,7 @@ export async function onRequestGet({ request, env }) {
                 welcome_enabled,
                 music_commands,
         moderation_settings,
+        moderation_commands,
         updated_at
       FROM guild_settings
       WHERE guild_id = ?
