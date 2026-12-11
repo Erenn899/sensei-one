@@ -584,7 +584,9 @@ button {
     ♫ Müzik
   </a>
 
-  <span class="menu-item disabled">🛡 Moderasyon</span>
+ <a class="menu-item" href="#moderationSettings" id="moderationMenu">
+  🛡 Moderasyon
+</a>
   <span class="menu-item disabled">🎫 Destek Sistemi</span>
   <span class="menu-item disabled">▥ Seviye Sistemi</span>
   <span class="menu-item disabled">🎮 Eğlence</span>
@@ -707,7 +709,58 @@ button {
             </button>
 
           </section>
+         <section id="moderationSettings" hidden style="
+  margin:24px 0;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:12px;
+">
 
+  <h3>🛡 Moderasyon Ayarları</h3>
+
+  <p>
+    Sunucunun güvenlik ve moderasyon
+    tercihlerini özelleştir.
+  </p>
+
+  <h4>Otomatik Moderasyon</h4>
+
+  <label class="module-row">
+    Spam Koruması
+    <input type="checkbox" id="antiSpam">
+  </label>
+
+  <label class="module-row">
+    Reklam Koruması
+    <input type="checkbox" id="antiAdvertising">
+  </label>
+
+  <label class="module-row">
+    Küfür Filtresi
+    <input type="checkbox" id="antiProfanity">
+  </label>
+
+  <h4>Yetkili Rolleri ve Log Kanalı</h4>
+
+  <label class="command-row">
+    Moderatör Rolü
+    <input type="text" id="moderatorRoleId"
+      placeholder="Rol ID" maxlength="20">
+  </label>
+
+  <label class="command-row">
+    Admin Rolü
+    <input type="text" id="adminRoleId"
+      placeholder="Rol ID" maxlength="20">
+  </label>
+
+  <label class="command-row">
+    Moderasyon Log Kanalı
+    <input type="text" id="moderationLogChannelId"
+      placeholder="Kanal ID" maxlength="20">
+  </label>
+
+</section>
           <button class="btn guild-action" type="submit" id="saveSettings">
             Değişiklikleri Kaydet
           </button>
@@ -740,11 +793,13 @@ button {
       </article>
 
       <article class="card">
-        <div class="card-icon">🛡</div>
-        <h3>Moderasyon</h3>
-        <p>Yetkileri ve moderasyon ayarlarını düzenle.</p>
-        <span class="soon">Yönetilebilir</span>
-      </article>
+  <div class="card-icon">🛡</div>
+  <h3>Moderasyon</h3>
+  <p>Yetkileri ve moderasyon ayarlarını düzenle.</p>
+  <button type="button" class="soon" id="moderationCard">
+    Moderasyonu Yapılandır
+  </button>
+</article>
 
       <article class="card">
         <div class="card-icon">🎫</div>
@@ -1109,7 +1164,18 @@ const save = document.getElementById("saveSettings");
 
 const musicPanel = document.getElementById("musicSettings");
 const musicInputs = {};
+const moderationPanel = document.getElementById("moderationSettings");
 
+const moderationInputs = {
+  anti_spam: document.getElementById("antiSpam"),
+  anti_advertising: document.getElementById("antiAdvertising"),
+  anti_profanity: document.getElementById("antiProfanity"),
+  moderator_role_id: document.getElementById("moderatorRoleId"),
+  admin_role_id: document.getElementById("adminRoleId"),
+  log_channel_id: document.getElementById("moderationLogChannelId")
+};
+
+let pickerModule = "music";
 let selectedGuild = null;
 let revision = 0;
 
@@ -1167,7 +1233,7 @@ function parseMusic(value) {
     typeof parsed !== "object" ||
     Array.isArray(parsed)
   ) {
-    throw new Error("Müzik ayarları okunamadı.");
+    throw new Error("Sunucu ayarları okunamadı.");
   }
 
   return parsed;
@@ -1177,6 +1243,10 @@ function parseMusic(value) {
 function showMusic(event) {
 
   event?.preventDefault();
+
+  pickerModule = "music";
+
+  moderationPanel.hidden = true;
 
   if (!selectedGuild || form.hidden) {
     openGuildPicker();
@@ -1199,9 +1269,50 @@ function showMusic(event) {
   });
 
 }
+function showModeration(event) {
 
+  event?.preventDefault();
+
+  pickerModule = "moderation";
+
+  if (!selectedGuild || form.hidden) {
+    openGuildPicker();
+    return;
+  }
+
+  musicPanel.hidden = true;
+  moderationPanel.hidden = false;
+
+  document.querySelectorAll(".sidebar .menu-item")
+    .forEach(item => {
+      item.classList.remove("active");
+    });
+
+  document.getElementById("moderationMenu")
+    .classList.add("active");
+
+  moderationPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+}
+
+document.getElementById("moderationMenu")
+  .addEventListener("click", showModeration);
+
+document.getElementById("moderationCard")
+  .addEventListener("click", showModeration);
 function openGuildPicker() {
+  document.getElementById("pickerTitle").textContent =
+    pickerModule === "moderation"
+      ? "🛡 Moderasyon — Sunucu Seç"
+      : "♫ Müzik — Sunucu Seç";
 
+  document.querySelector(".picker-description").textContent =
+    pickerModule === "moderation"
+      ? "Moderasyon ayarlarını düzenlemek istediğin Discord sunucusunu seç."
+      : "Müzik ayarlarını düzenlemek istediğin Discord sunucusunu seç.";
   const dialog = document.getElementById("guildPicker");
   const list = document.getElementById("pickerGuilds");
 
@@ -1299,8 +1410,14 @@ function openGuildPicker() {
         await openSettings(guild);
 
         if (selectedGuild === guild.id && !form.hidden) {
-          showMusic();
-        }
+
+  if (pickerModule === "moderation") {
+    showModeration();
+  } else {
+    showMusic();
+  }
+
+}
 
       });
 
@@ -1399,6 +1516,7 @@ async function openSettings(guild) {
   panel.hidden = false;
   form.hidden = true;
   musicPanel.hidden = true;
+  moderationPanel.hidden = true;
   save.disabled = false;
 
   message.textContent = "Ayarlar yükleniyor...";
@@ -1437,7 +1555,19 @@ async function openSettings(guild) {
       input.value = music[key] || "";
 
     }
+    const moderation = parseMusic(
+      data.settings.moderation_settings
+    );
 
+    for (const [key, input] of Object.entries(moderationInputs)) {
+
+      if (input.type === "checkbox") {
+        input.checked = moderation[key] === true;
+      } else {
+        input.value = moderation[key] || "";
+      }
+
+    }
     form.hidden = false;
 
     message.textContent = "Ayarlar yüklendi.";
@@ -1526,7 +1656,37 @@ form.addEventListener("submit", async event => {
     body.music_commands[key] = command;
 
   }
+  body.moderation_settings = {};
 
+  for (const [key, input] of Object.entries(moderationInputs)) {
+
+    if (input.type === "checkbox") {
+
+      body.moderation_settings[key] = input.checked;
+
+    } else {
+
+      const value = input.value.trim();
+
+      if (value !== "" && !/^\d{17,20}$/.test(value)) {
+
+        message.textContent =
+          "Geçerli bir Discord rol veya kanal ID'si gir.";
+
+        musicPanel.hidden = true;
+        moderationPanel.hidden = false;
+
+        input.focus();
+
+        return;
+
+      }
+
+      body.moderation_settings[key] = value;
+
+    }
+
+  }
   save.disabled = true;
 
   message.textContent = "Kaydediliyor...";
@@ -1558,7 +1718,22 @@ form.addEventListener("submit", async event => {
     }
 
     const invalid = Object.keys(body).some(key => {
+      if (key === "moderation_settings") {
 
+        const actual = parseMusic(
+          data.settings[key]
+        );
+
+        return (
+          Object.keys(actual).length !==
+          Object.keys(body[key]).length ||
+
+          Object.keys(body[key]).some(k =>
+            actual[k] !== body[key][k]
+          )
+        );
+
+      }
       if (key === "music_commands") {
 
         const actual = parseMusic(
@@ -1620,6 +1795,7 @@ document.getElementById("closeSelection")
     selectedGuild = null;
 
     musicPanel.hidden = true;
+    moderationPanel.hidden = true;
 
     document.getElementById("selectedServer").hidden = true;
 
